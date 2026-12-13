@@ -6,6 +6,8 @@
   overflow-x: hidden;
   /* TDesign MiniProgram unified executive palette tokens */
   --td-brand-color: #1f2a44;
+  --td-radio-bg-color: transparent;
+  --td-radio-icon-size: 40rpx;
   --td-radio-icon-checked-color: #1f2a44;
   --td-radio-label-color: #1f2a44;
   --td-radio-font-size: 28rpx;

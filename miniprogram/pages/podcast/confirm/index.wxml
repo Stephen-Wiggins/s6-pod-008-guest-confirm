@@ -180,14 +180,15 @@
         <view class="decision-prompt">请确认本块内容：</view>
         <t-radio-group
           value="{{form.intro.decision || ''}}"
+          icon="dot"
           borderless="{{true}}"
           direction="horizontal"
           data-section="intro"
           bind:change="onDecisionChange"
           t-class="decision-radio-group"
         >
-          <t-radio value="approve" label="确认无误" block="{{false}}" />
-          <t-radio value="request_changes" label="需要修改" block="{{false}}" />
+          <t-radio value="approve" label="确认无误" icon="dot" block="{{false}}" />
+          <t-radio value="request_changes" label="需要修改" icon="dot" block="{{false}}" />
         </t-radio-group>
         <view wx:if="{{form.intro.decision === 'request_changes'}}" class="comment-box {{errors.intro ? 'comment-box--error' : ''}}">
           <t-textarea
@@ -248,14 +249,15 @@
         <view class="decision-prompt">请确认本块内容：</view>
         <t-radio-group
           value="{{form.chapters.decision || ''}}"
+          icon="dot"
           borderless="{{true}}"
           direction="horizontal"
           data-section="chapters"
           bind:change="onDecisionChange"
           t-class="decision-radio-group"
         >
-          <t-radio value="approve" label="确认无误" block="{{false}}" />
-          <t-radio value="request_changes" label="需要修改" block="{{false}}" />
+          <t-radio value="approve" label="确认无误" icon="dot" block="{{false}}" />
+          <t-radio value="request_changes" label="需要修改" icon="dot" block="{{false}}" />
         </t-radio-group>
         <view wx:if="{{form.chapters.decision === 'request_changes'}}" class="comment-box {{errors.chapters ? 'comment-box--error' : ''}}">
           <t-textarea
@@ -332,14 +334,15 @@
         <view class="decision-prompt">请确认本块内容：</view>
         <t-radio-group
           value="{{form.audio.decision || ''}}"
+          icon="dot"
           borderless="{{true}}"
           direction="horizontal"
           data-section="audio"
           bind:change="onDecisionChange"
           t-class="decision-radio-group"
         >
-          <t-radio value="approve" label="确认无误" block="{{false}}" />
-          <t-radio value="request_changes" label="需要修改" block="{{false}}" />
+          <t-radio value="approve" label="确认无误" icon="dot" block="{{false}}" />
+          <t-radio value="request_changes" label="需要修改" icon="dot" block="{{false}}" />
         </t-radio-group>
         <view wx:if="{{form.audio.decision === 'request_changes'}}" class="comment-box {{errors.audio ? 'comment-box--error' : ''}}">
           <t-textarea
