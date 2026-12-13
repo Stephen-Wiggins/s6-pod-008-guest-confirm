@@ -9,7 +9,8 @@ const FORBIDDEN_PATTERNS = [
   { name: 'Hardcoded secret/API key', re: /sk-[A-Za-z0-9]{20,}|cph_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}/ },
   { name: 'Global BackgroundAudioManager usage in page', re: /getBackgroundAudioManager/, onlyIn: 'miniprogram/pages/podcast/confirm' },
   { name: 'Phone number in expired view / mock', re: /1[3-9]\d{9}/, onlyIn: 'miniprogram' },
-  { name: 'Email address in miniprogram', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, onlyIn: 'miniprogram' }
+  { name: 'Email address in miniprogram', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, onlyIn: 'miniprogram' },
+  { name: 'WeChat contact button in miniprogram', re: /open-type=["']contact["']/, onlyIn: 'miniprogram' }
 ];
 
 function walk(dir, files = []) {
@@ -44,10 +45,14 @@ for (const sub of SCAN_DIRS) {
   }
 }
 
-// Verify expired WXML block has exact copy and zero contact keywords
+// Verify expired WXML block has exact copy and real audio asset exists
 const wxml = fs.readFileSync(path.join(ROOT, 'miniprogram/pages/podcast/confirm/index.wxml'), 'utf8');
 if (!wxml.includes('请联系工作人员重新发起')) {
   failures.push('index.wxml missing required copy: 请联系工作人员重新发起');
+}
+const audioAsset = path.join(ROOT, 'miniprogram/assets/audio/fictional-episode-clip.mp3');
+if (!fs.existsSync(audioAsset) || fs.statSync(audioAsset).size === 0) {
+  failures.push('missing non-empty mock audio asset: miniprogram/assets/audio/fictional-episode-clip.mp3');
 }
 
 if (failures.length > 0) {

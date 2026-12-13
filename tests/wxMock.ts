@@ -1,11 +1,13 @@
 export interface MockInnerAudioContext {
   src: string;
   currentTime: number;
+  duration: number;
   play: jest.Mock;
   pause: jest.Mock;
   stop: jest.Mock;
   seek: jest.Mock;
   destroy: jest.Mock;
+  onCanplay: jest.Mock;
   onPlay: jest.Mock;
   onPause: jest.Mock;
   onStop: jest.Mock;
@@ -26,6 +28,7 @@ export function createMockInnerAudio(): MockInnerAudioContext {
   const ctx: MockInnerAudioContext = {
     src: '',
     currentTime: 0,
+    duration: 90,
     play: jest.fn(() => ctx._emit('play')),
     pause: jest.fn(() => ctx._emit('pause')),
     stop: jest.fn(() => ctx._emit('stop')),
@@ -33,6 +36,7 @@ export function createMockInnerAudio(): MockInnerAudioContext {
       ctx.currentTime = pos;
     }),
     destroy: jest.fn(),
+    onCanplay: register('canplay'),
     onPlay: register('play'),
     onPause: register('pause'),
     onStop: register('stop'),

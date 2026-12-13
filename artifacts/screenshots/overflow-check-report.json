@@ -10,7 +10,7 @@
     "scrollHeight": 1255,
     "overflowX": false,
     "expiredHasContact": false,
-    "bytes": 323082
+    "bytes": 324894
   },
   {
     "file": "02-state-submitted.png",
@@ -23,7 +23,7 @@
     "scrollHeight": 1088,
     "overflowX": false,
     "expiredHasContact": false,
-    "bytes": 314712
+    "bytes": 316534
   },
   {
     "file": "03-state-expired.png",
@@ -36,7 +36,7 @@
     "scrollHeight": 844,
     "overflowX": false,
     "expiredHasContact": false,
-    "bytes": 50476
+    "bytes": 53617
   },
   {
     "file": "04-responsive-iphone-se-375x667.png",
@@ -49,7 +49,7 @@
     "scrollHeight": 1207,
     "overflowX": false,
     "expiredHasContact": false,
-    "bytes": 308885
+    "bytes": 310729
   },
   {
     "file": "05-responsive-iphone-15-pro-max-430x932.png",
@@ -62,7 +62,7 @@
     "scrollHeight": 1361,
     "overflowX": false,
     "expiredHasContact": false,
-    "bytes": 353545
+    "bytes": 355770
   },
   {
     "file": "06-validation-missing-comment.png",
@@ -75,6 +75,19 @@
     "scrollHeight": 1327,
     "overflowX": false,
     "expiredHasContact": false,
-    "bytes": 350931
+    "bytes": 352110
+  },
+  {
+    "file": "07-post-submit-result.png",
+    "state": "result",
+    "width": 390,
+    "height": 844,
+    "fullPage": false,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "overflowX": false,
+    "expiredHasContact": false,
+    "bytes": 101844
   }
 ]

@@ -5,13 +5,13 @@ import {
 } from '../types/confirmation';
 
 const FICTIONAL_EPISODE: PodcastEpisodeSummary = {
-  id: 'ep-00000000-0000-4000-8000-000000000012',
+  id: '00000000-0000-4000-8000-000000000012',
   title: '第 12 期｜从产线协同到出海交付：制造企业如何搭建数字化供应网络',
   season_episode_label: 'S2 · EP12｜创始人播客栏目',
   guest_display_name: '林致远（虚构嘉宾）',
   guest_company_title: '星航精密智造（虚构企业）· 联合创始人',
-  duration_sec: 1845,
-  audio_url: '/assets/audio/fictional-episode-clip.wav',
+  duration_sec: 90,
+  audio_url: '/assets/audio/fictional-episode-clip.mp3',
   intro_nodes: [
     {
       name: 'p',
@@ -19,7 +19,16 @@ const FICTIONAL_EPISODE: PodcastEpisodeSummary = {
       children: [
         {
           type: 'text',
-          text: '本期《创始人播客》邀请虚构会员企业代表林致远，围绕「多工厂排产协同、海外交付周期压缩与标准化质量追溯」展开对谈，复盘团队在两年内把交付准时率提升至 96% 的关键做法。'
+          text: '本期《创始人播客》邀请虚构会员企业代表林致远，围绕「'
+        },
+        {
+          name: 'strong',
+          attrs: { style: 'color: #1F2A44; font-weight: 600;' },
+          children: [{ type: 'text', text: '多工厂排产协同、海外交付周期压缩与标准化质量追溯' }]
+        },
+        {
+          type: 'text',
+          text: '」展开对谈，复盘团队在两年内把交付准时率提升至 96% 的关键做法。'
         }
       ]
     },
@@ -36,20 +45,20 @@ const FICTIONAL_EPISODE: PodcastEpisodeSummary = {
   ],
   chapters: [
     { id: 'ch-1', index: 1, start_sec: 0, time_label: '00:00', title: '开场与嘉宾背景：为什么切入精密部件赛道' },
-    { id: 'ch-2', index: 2, start_sec: 195, time_label: '03:15', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
-    { id: 'ch-3', index: 3, start_sec: 640, time_label: '10:40', title: '出海交付关键一跃：首批欧洲客户验收复盘' },
-    { id: 'ch-4', index: 4, start_sec: 1210, time_label: '20:10', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
+    { id: 'ch-2', index: 2, start_sec: 20, time_label: '00:20', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
+    { id: 'ch-3', index: 3, start_sec: 45, time_label: '00:45', title: '出海交付关键一跃：首批海外订单验收复盘' },
+    { id: 'ch-4', index: 4, start_sec: 70, time_label: '01:10', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
   ]
 };
 
 function createSeedRecords(): Record<string, ConfirmationRecord> {
   return {
     tok_pending_demo: {
-      id: 'cf-10000000-0000-4000-8000-000000000001',
-      org_id: 'org-00000000-0000-4000-8000-000000000001',
-      site_id: 'site-00000000-0000-4000-8000-000000000001',
+      id: '10000000-0000-4000-8000-000000000001',
+      org_id: '20000000-0000-4000-8000-000000000001',
+      site_id: '30000000-0000-4000-8000-000000000001',
       created_at: '2026-12-10T09:00:00Z',
-      created_by: 'staff-00000000-0000-4000-8000-000000000009',
+      created_by: '40000000-0000-4000-8000-000000000009',
       updated_at: '2026-12-10T09:00:00Z',
       deleted_at: null,
       token: 'tok_pending_demo',
@@ -60,11 +69,11 @@ function createSeedRecords(): Record<string, ConfirmationRecord> {
       submission: null
     },
     tok_submitted_demo: {
-      id: 'cf-10000000-0000-4000-8000-000000000002',
-      org_id: 'org-00000000-0000-4000-8000-000000000001',
-      site_id: 'site-00000000-0000-4000-8000-000000000001',
+      id: '10000000-0000-4000-8000-000000000002',
+      org_id: '20000000-0000-4000-8000-000000000001',
+      site_id: '30000000-0000-4000-8000-000000000001',
       created_at: '2026-12-08T08:00:00Z',
-      created_by: 'staff-00000000-0000-4000-8000-000000000009',
+      created_by: '40000000-0000-4000-8000-000000000009',
       updated_at: '2026-12-09T11:25:00Z',
       deleted_at: null,
       token: 'tok_submitted_demo',
@@ -88,11 +97,11 @@ function createSeedRecords(): Record<string, ConfirmationRecord> {
       }
     },
     tok_expired_demo: {
-      id: 'cf-10000000-0000-4000-8000-000000000003',
-      org_id: 'org-00000000-0000-4000-8000-000000000001',
-      site_id: 'site-00000000-0000-4000-8000-000000000001',
+      id: '10000000-0000-4000-8000-000000000003',
+      org_id: '20000000-0000-4000-8000-000000000001',
+      site_id: '30000000-0000-4000-8000-000000000001',
       created_at: '2026-11-20T08:00:00Z',
-      created_by: 'staff-00000000-0000-4000-8000-000000000009',
+      created_by: '40000000-0000-4000-8000-000000000009',
       updated_at: '2026-11-27T08:00:00Z',
       deleted_at: null,
       token: 'tok_expired_demo',

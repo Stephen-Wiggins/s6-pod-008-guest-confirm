@@ -25,33 +25,43 @@ Exit code: `0`
 > s6-pod-008-guest-confirm-miniprogram@1.0.0 test:coverage
 > jest --coverage
 
------------------------|---------|----------|---------|---------|-----------------------------------------------------
-File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                   
------------------------|---------|----------|---------|---------|-----------------------------------------------------
-All files              |   79.58 |     60.3 |   70.45 |   80.25 |                                                     
- mocks                 |   83.33 |       25 |     100 |   83.33 |                                                     
-  confirmationsMock.ts |   83.33 |       25 |     100 |   83.33 | 121,134,137,140                                     
- pages/podcast/confirm |    73.5 |    53.73 |    62.5 |      75 |                                                     
-  index.ts             |    73.5 |    53.73 |    62.5 |      75 | 135,187,195,201,208-209,215-217,236-252,382-400,406 
- services              |   56.52 |    35.71 |   33.33 |   56.52 |                                                     
-  guestConfirmApi.ts   |   56.52 |    35.71 |   33.33 |   56.52 | 25-43,52,61,81                                      
- utils                 |   94.73 |    80.43 |     100 |   94.59 |                                                     
-  confirmValidation.ts |     100 |    73.68 |     100 |     100 | 49,98-112                                           
-  timeFormat.ts        |    92.3 |    88.88 |     100 |    92.3 | 16                                                  
-  tokenParser.ts       |   86.36 |    83.33 |     100 |   86.36 | 10,30,42                                            
------------------------|---------|----------|---------|---------|-----------------------------------------------------
-
-PASS tests/confirmValidation.test.ts
+-----------------------|---------|----------|---------|---------|---------------------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s               
+-----------------------|---------|----------|---------|---------|---------------------------------
+All files              |   87.73 |    68.39 |   89.79 |   89.32 |                                 
+ mocks                 |   83.33 |       25 |     100 |   83.33 |                                 
+  confirmationsMock.ts |   83.33 |       25 |     100 |   83.33 | 130,143,146,149                 
+ pages/podcast/confirm |   92.17 |    73.19 |   96.29 |   95.18 |                                 
+  index.ts             |   92.17 |    73.19 |   96.29 |   95.18 | 210,228,251,254-255,315,337,491 
+ services              |      40 |    19.04 |   33.33 |      40 |                                 
+  guestConfirmApi.ts   |      40 |    19.04 |   33.33 |      40 | 31-54,63,66,72,93-97            
+ utils                 |   95.69 |    82.69 |     100 |   96.62 |                                 
+  confirmValidation.ts |     100 |    77.27 |     100 |     100 | 21,58,108-114,122               
+  timeFormat.ts        |    92.3 |    88.88 |     100 |    92.3 | 16                              
+  tokenParser.ts       |    90.9 |    85.71 |     100 |   93.54 | 10,34                           
+-----------------------|---------|----------|---------|---------|---------------------------------
 PASS tests/confirmPage.test.ts
+PASS tests/confirmValidation.test.ts
 
 Test Suites: 2 passed, 2 total
-Tests:       11 passed, 11 total
+Tests:       14 passed, 14 total
 Snapshots:   0 total
-Time:        0.398 s, estimated 1 s
+Time:        0.396 s, estimated 1 s
 Ran all test suites.
 ```
 
-## 静态合规审计（零境外 SDK / 零密钥 / 零联系方式 / 零全局播放器调用）
+## 试听音频真实时长核验（与 mock `duration_sec = 90` 及 4 个章节时间点精确一致）
+
+```bash
+$ ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 miniprogram/assets/audio/fictional-episode-clip.mp3
+```
+
+```text
+duration=90.000000
+size=360508
+```
+
+## 静态合规审计（零境外 SDK / 零密钥 / 零联系方式 / 零全局播放器调用 / 音频资产存在）
 
 ```bash
 $ npm run check:hygiene
@@ -66,7 +76,7 @@ Exit code: `0`
 HYGIENE CHECK PASSED (20 files scanned): zero overseas SDKs, zero hardcoded secrets, zero global player usage in confirm page, zero PII/contact info.
 ```
 
-## Headless Chrome 实拍 3 状态 + 双机型无溢出验证
+## Headless Chrome 实拍 7 张视口截图 + 双机型无溢出验证（按 750rpx = 100vw）
 
 ```bash
 $ npm run capture:screenshots
@@ -78,11 +88,12 @@ Exit code: `0`
 > s6-pod-008-guest-confirm-miniprogram@1.0.0 capture:screenshots
 > node scripts/capture-screenshots.mjs
 
-CAPTURED 01-state-pending.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 323082 bytes
-CAPTURED 02-state-submitted.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 314712 bytes
-CAPTURED 03-state-expired.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 50476 bytes
-CAPTURED 04-responsive-iphone-se-375x667.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 308885 bytes
-CAPTURED 05-responsive-iphone-15-pro-max-430x932.png | 430x932 | scrollWidth=430 <= innerWidth=430 (overflowX=false) | 353545 bytes
-CAPTURED 06-validation-missing-comment.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 350931 bytes
-ALL 6 SCREENSHOTS CAPTURED & ZERO-OVERFLOW VERIFIED.
+CAPTURED 01-state-pending.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 324894 bytes
+CAPTURED 02-state-submitted.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 316534 bytes
+CAPTURED 03-state-expired.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 53617 bytes
+CAPTURED 04-responsive-iphone-se-375x667.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 310729 bytes
+CAPTURED 05-responsive-iphone-15-pro-max-430x932.png | 430x932 | scrollWidth=430 <= innerWidth=430 (overflowX=false) | 355770 bytes
+CAPTURED 06-validation-missing-comment.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 352110 bytes
+CAPTURED 07-post-submit-result.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 101844 bytes
+ALL 7 SCREENSHOTS CAPTURED & ZERO-OVERFLOW VERIFIED.
 ```

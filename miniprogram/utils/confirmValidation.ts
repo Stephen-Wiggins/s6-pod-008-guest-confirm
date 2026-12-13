@@ -14,6 +14,15 @@ export const SECTION_LABELS: Record<ReviewSectionKey, string> = {
 
 export const MAX_COMMENT_LENGTH = 500;
 
+export function countCommentChars(value: string): number {
+  return Array.from(value).length;
+}
+
+export function truncateComment(value: string, maxLength = MAX_COMMENT_LENGTH): string {
+  const chars = Array.from(value);
+  return chars.length <= maxLength ? value : chars.slice(0, maxLength).join('');
+}
+
 export interface ValidationResult {
   allSelected: boolean;
   valid: boolean;
@@ -71,8 +80,9 @@ export function validateConfirmationForm(form: ConfirmationFormState): Validatio
           firstInvalidSection = key;
           toastMessage = `请填写「${SECTION_LABELS[key]}」的修改意见`;
         }
-      } else if (item.comment.length > MAX_COMMENT_LENGTH) {
-        errors[key] = `修改意见不能超过 ${MAX_COMMENT_LENGTH} 字（当前 ${item.comment.length} 字）`;
+      } else if (countCommentChars(item.comment) > MAX_COMMENT_LENGTH) {
+        const len = countCommentChars(item.comment);
+        errors[key] = `修改意见不能超过 ${MAX_COMMENT_LENGTH} 字（当前 ${len} 字）`;
         if (!firstInvalidSection) {
           firstInvalidSection = key;
           toastMessage = `「${SECTION_LABELS[key]}」修改意见不能超过 ${MAX_COMMENT_LENGTH} 字`;

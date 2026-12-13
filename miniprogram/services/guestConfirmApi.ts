@@ -9,18 +9,24 @@ import {
   SubmitConfirmationResponse
 } from '../types/confirmation';
 
+export interface SubmitConfirmationOptions {
+  idempotencyKey?: string;
+}
+
 export interface GuestConfirmApiClient {
   fetchConfirmation(token: string): Promise<ConfirmationRecord>;
   submitConfirmation(
     token: string,
-    payload: ConfirmationSubmissionPayload
+    payload: ConfirmationSubmissionPayload,
+    options?: SubmitConfirmationOptions
   ): Promise<SubmitConfirmationResponse>;
 }
 
 function requestViaWx<T>(
   method: 'GET' | 'POST',
   path: string,
-  data?: unknown
+  data?: unknown,
+  extraHeaders?: Record<string, string>
 ): Promise<T> {
   const env = getEnvConfig();
   return new Promise<T>((resolve, reject) => {
@@ -30,11 +36,16 @@ function requestViaWx<T>(
       data: data as WechatMiniprogram.IAnyObject | undefined,
       timeout: env.requestTimeoutMs,
       header: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        ...(extraHeaders || {})
       },
       success(res) {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(res.data as T);
+        } else if (res.statusCode === 410) {
+          reject(new Error('CONFIRMATION_EXPIRED'));
+        } else if (res.statusCode === 409) {
+          reject(new Error('CONFIRMATION_ALREADY_SUBMITTED'));
         } else {
           reject(new Error(`HTTP_${res.statusCode}`));
         }
@@ -66,7 +77,8 @@ export const guestConfirmApi: GuestConfirmApiClient = {
 
   async submitConfirmation(
     token: string,
-    payload: ConfirmationSubmissionPayload
+    payload: ConfirmationSubmissionPayload,
+    options?: SubmitConfirmationOptions
   ): Promise<SubmitConfirmationResponse> {
     const env = getEnvConfig();
     if (env.useMock || !env.apiBaseUrl) {
@@ -78,10 +90,15 @@ export const guestConfirmApi: GuestConfirmApiClient = {
         submission: updated.submission!
       };
     }
+    const headers: Record<string, string> = {};
+    if (options?.idempotencyKey) {
+      headers['X-Idempotency-Key'] = options.idempotencyKey;
+    }
     return requestViaWx<SubmitConfirmationResponse>(
       'POST',
       `/api/mini/podcast/confirmations/${encodeURIComponent(token)}`,
-      payload
+      payload,
+      headers
     );
   }
 };

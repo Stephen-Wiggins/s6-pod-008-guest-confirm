@@ -26,6 +26,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
   '.png': 'image/png'
 };
@@ -115,7 +116,8 @@ const SHOTS = [
   { file: '03-state-expired.png', state: 'expired', width: 390, height: 844, fullPage: false },
   { file: '04-responsive-iphone-se-375x667.png', state: 'pending', width: 375, height: 667, fullPage: true },
   { file: '05-responsive-iphone-15-pro-max-430x932.png', state: 'pending', width: 430, height: 932, fullPage: true },
-  { file: '06-validation-missing-comment.png', state: 'validation_error', width: 375, height: 667, fullPage: true }
+  { file: '06-validation-missing-comment.png', state: 'validation_error', width: 375, height: 667, fullPage: true },
+  { file: '07-post-submit-result.png', state: 'result', width: 390, height: 844, fullPage: false }
 ];
 
 const report = [];
@@ -173,4 +175,4 @@ chrome.kill();
 await Promise.race([exitDone, new Promise((r) => setTimeout(r, 2000))]);
 server.close();
 fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-console.log('ALL 6 SCREENSHOTS CAPTURED & ZERO-OVERFLOW VERIFIED.');
+console.log(`ALL ${SHOTS.length} SCREENSHOTS CAPTURED & ZERO-OVERFLOW VERIFIED.`);

@@ -98,7 +98,7 @@ describe('pages/podcast/confirm/index controller', () => {
     expect(submitSpy).toHaveBeenCalledTimes(1);
   });
 
-  test('chapter tap seeks in-page InnerAudioContext and strictly never calls global BackgroundAudioManager', async () => {
+  test('chapter tap before and after canplay, play/pause toggle, slider seek, error, onHide pause, and post-unload callback suppression', async () => {
     const { wxMock, audioInstances } = installWxMock();
     const page = mountPage(guestConfirmApi);
 
@@ -106,24 +106,146 @@ describe('pages/podcast/confirm/index controller', () => {
     expect(wxMock.createInnerAudioContext).toHaveBeenCalledTimes(1);
     expect(wxMock.getBackgroundAudioManager).not.toHaveBeenCalled();
 
+    const audio = audioInstances[0];
+    // 1. Tap chapter BEFORE audio canplay -> queues seek and flushes on canplay
     page.onTapChapter({
       currentTarget: {
-        dataset: { id: 'ch-3', start: 640, title: '出海交付关键一跃' }
+        dataset: { id: 'ch-3', start: 45, title: '出海交付关键一跃' }
       }
     });
-
-    const audio = audioInstances[0];
-    expect(audio.seek).toHaveBeenCalledWith(640);
+    expect(audio.seek).not.toHaveBeenCalled();
     expect(audio.play).toHaveBeenCalledTimes(1);
     expect(page.data.activeChapterId).toBe('ch-3');
-    expect(page.data.audioCurrentLabel).toBe('10:40');
+    expect(page.data.audioCurrentLabel).toBe('00:45');
     expect(page.data.audioPlaying).toBe(true);
+
+    audio.duration = 90;
+    audio._emit('canplay');
+    expect(audio.seek).toHaveBeenCalledWith(45);
+    expect(page.data.audioDurationSec).toBe(90);
+    expect(page.data.audioDurationLabel).toBe('01:30');
+
+    // 2. Toggle pause and play
+    page.onTogglePlay();
+    expect(audio.pause).toHaveBeenCalledTimes(1);
+    expect(page.data.audioPlaying).toBe(false);
+
+    page.onTogglePlay();
+    expect(audio.play).toHaveBeenCalledTimes(2);
+    expect(page.data.audioPlaying).toBe(true);
+
+    // 3. Slider seek when ready seeks immediately
+    page.onSeekAudio({ detail: { value: 70 } });
+    expect(audio.seek).toHaveBeenCalledWith(70);
+    expect(page.data.audioCurrentLabel).toBe('01:10');
+
+    // 4. Time update and audio error
+    audio.currentTime = 72.4;
+    audio._emit('timeUpdate');
+    expect(page.data.audioCurrentLabel).toBe('01:12');
+
+    audio._emit('error');
+    expect(page.data.audioPlaying).toBe(false);
+    expect(wxMock.showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: expect.stringContaining('音频加载异常') })
+    );
+
+    // 5. Resume and background (onHide) -> strictly pauses in-page audio
+    audio._emit('canplay');
+    page.onTogglePlay();
+    expect(page.data.audioPlaying).toBe(true);
+    page.onHide();
+    expect(audio.pause).toHaveBeenCalledTimes(2);
+    expect(page.data.audioPlaying).toBe(false);
     expect(wxMock.getBackgroundAudioManager).not.toHaveBeenCalled();
 
-    // Unload cleanly stops and destroys inner audio
+    // 6. Unload cleanly stops & destroys inner audio, and late callbacks do NOT mutate state or toast
+    wxMock.showToast.mockClear();
     page.onUnload();
     expect(audio.stop).toHaveBeenCalled();
     expect(audio.destroy).toHaveBeenCalled();
+
+    audio.currentTime = 85;
+    audio._emit('play');
+    audio._emit('timeUpdate');
+    audio._emit('error');
+    expect(page.data.audioPlaying).toBe(false);
+    expect(page.data.audioCurrentLabel).toBe('01:12');
+    expect(wxMock.showToast).not.toHaveBeenCalled();
+  });
+
+  test('concurrent double-click submits only once; failure retains inputs, unlocks, and retries with same idempotency key', async () => {
+    const { wxMock } = installWxMock();
+    let resolvePending!: (val: {
+      token: string;
+      status: 'submitted';
+      submitted_at: string;
+      submission: {
+        intro: { decision: 'approve'; comment: '' };
+        chapters: { decision: 'request_changes'; comment: string };
+        audio: { decision: 'approve'; comment: '' };
+      };
+    }) => void;
+    let attempt = 0;
+    const seenKeys: Array<string | undefined> = [];
+
+    const customApi: GuestConfirmApiClient = {
+      fetchConfirmation: (token) => guestConfirmApi.fetchConfirmation(token),
+      submitConfirmation: jest.fn((token, payload, options) => {
+        attempt += 1;
+        seenKeys.push(options?.idempotencyKey);
+        if (attempt === 1) {
+          return Promise.reject(new Error('NETWORK_TIMEOUT'));
+        }
+        return new Promise((resolve) => {
+          resolvePending = resolve as typeof resolvePending;
+        });
+      })
+    };
+
+    const page = mountPage(customApi);
+    await page.onLoad({ token: 'tok_pending_demo' });
+
+    page.onDecisionChange({ currentTarget: { dataset: { section: 'intro' } }, detail: { value: 'approve' } });
+    page.onDecisionChange({ currentTarget: { dataset: { section: 'chapters' } }, detail: { value: 'request_changes' } });
+    page.onCommentChange({ currentTarget: { dataset: { section: 'chapters' } }, detail: { value: '保留我的修改意见' } });
+    page.onDecisionChange({ currentTarget: { dataset: { section: 'audio' } }, detail: { value: 'approve' } });
+
+    // Attempt 1 fails -> inputs retained, unlocked, toast shown
+    const firstOk = await page.onSubmit();
+    expect(firstOk).toBe(false);
+    expect(page.data.submitting).toBe(false);
+    expect(page.data.viewState).toBe('pending');
+    expect(page.data.form.chapters.comment).toBe('保留我的修改意见');
+    expect(wxMock.showToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'NETWORK_TIMEOUT' }));
+
+    // Attempt 2 concurrent double-click -> only 1 API request issued, reusing same idempotency key
+    const p1 = page.onSubmit();
+    const p2 = page.onSubmit();
+    expect(customApi.submitConfirmation).toHaveBeenCalledTimes(2);
+    expect(seenKeys[0]).toBeTruthy();
+    expect(seenKeys[1]).toBe(seenKeys[0]);
+
+    resolvePending({
+      token: 'tok_pending_demo',
+      status: 'submitted',
+      submitted_at: '2026-12-13T12:00:00Z',
+      submission: {
+        intro: { decision: 'approve', comment: '' },
+        chapters: { decision: 'request_changes', comment: '保留我的修改意见' },
+        audio: { decision: 'approve', comment: '' }
+      }
+    });
+
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect(r1).toBe(true);
+    expect(r2).toBe(false);
+    expect(page.data.viewState).toBe('result');
+
+    // Navigate from result view to read-only submitted detail view
+    page.onViewSubmittedReadonly();
+    expect(page.data.viewState).toBe('submitted');
+    expect(page._getInnerAudio()).not.toBeNull();
   });
 
   test('AC1: submitted token opens directly in read-only submitted state', async () => {
@@ -154,9 +276,55 @@ describe('pages/podcast/confirm/index controller', () => {
 
   test('network error state recovers on retry', async () => {
     installWxMock();
-    const page = mountPage(guestConfirmApi);
-    await page.onLoad({ token: 'tok_error_demo' });
+    let failFirst = true;
+    const flakyApi: GuestConfirmApiClient = {
+      fetchConfirmation: async (token) => {
+        if (failFirst) {
+          failFirst = false;
+          throw new Error('MOCK_NETWORK_ERROR');
+        }
+        return guestConfirmApi.fetchConfirmation(token);
+      },
+      submitConfirmation: (token, payload, opts) =>
+        guestConfirmApi.submitConfirmation(token, payload, opts)
+    };
+    const page = mountPage(flakyApi);
+    await page.onLoad({ token: 'tok_pending_demo' });
     expect(page.data.viewState).toBe('error');
     expect(page.data.loadError).toContain('MOCK_NETWORK_ERROR');
+
+    await page.onRetryLoad();
+    expect(page.data.viewState).toBe('pending');
+  });
+
+  test('expired (410) or already-submitted (409) errors during submit transition safely', async () => {
+    installWxMock();
+    const expiredOnSubmitApi: GuestConfirmApiClient = {
+      fetchConfirmation: (token) => guestConfirmApi.fetchConfirmation(token),
+      submitConfirmation: jest.fn(() => Promise.reject(new Error('CONFIRMATION_EXPIRED')))
+    };
+    const page1 = mountPage(expiredOnSubmitApi);
+    await page1.onLoad({ token: 'tok_pending_demo' });
+    page1.onDecisionChange({ currentTarget: { dataset: { section: 'intro' } }, detail: { value: 'approve' } });
+    page1.onDecisionChange({ currentTarget: { dataset: { section: 'chapters' } }, detail: { value: 'approve' } });
+    page1.onDecisionChange({ currentTarget: { dataset: { section: 'audio' } }, detail: { value: 'approve' } });
+    expect(await page1.onSubmit()).toBe(false);
+    expect(page1.data.viewState).toBe('expired');
+    expect(page1._getInnerAudio()).toBeNull();
+
+    const conflictOnSubmitApi: GuestConfirmApiClient = {
+      fetchConfirmation: jest
+        .fn()
+        .mockResolvedValueOnce(await guestConfirmApi.fetchConfirmation('tok_pending_demo'))
+        .mockResolvedValueOnce(await guestConfirmApi.fetchConfirmation('tok_submitted_demo')),
+      submitConfirmation: jest.fn(() => Promise.reject(new Error('CONFIRMATION_ALREADY_SUBMITTED')))
+    };
+    const page2 = mountPage(conflictOnSubmitApi);
+    await page2.onLoad({ token: 'tok_pending_demo' });
+    page2.onDecisionChange({ currentTarget: { dataset: { section: 'intro' } }, detail: { value: 'approve' } });
+    page2.onDecisionChange({ currentTarget: { dataset: { section: 'chapters' } }, detail: { value: 'approve' } });
+    page2.onDecisionChange({ currentTarget: { dataset: { section: 'audio' } }, detail: { value: 'approve' } });
+    expect(await page2.onSubmit()).toBe(false);
+    expect(page2.data.viewState).toBe('submitted');
   });
 });

@@ -16,7 +16,7 @@
 │   │   └── timeFormat.ts                 # mm:ss 格式化与播放位置钳制
 │   ├── mocks/confirmationsMock.ts        # 虚构测试数据，覆盖 pending / submitted / expired 三态
 │   ├── services/guestConfirmApi.ts       # GET/POST /api/mini/podcast/confirmations/{token} 适配层
-│   ├── assets/audio/fictional-episode-clip.wav  # 本地合成测试试听音频
+│   ├── assets/audio/fictional-episode-clip.mp3  # 本地合成 90 秒（01:30）MP3 试听音频（与 mock 时长及 4 个章节时间点精确一致）
 │   └── pages/podcast/confirm/
 │       ├── index.json                    # 引入 TDesign 小程序组件（tdesign-miniprogram）
 │       ├── index.wxml                    # 节目介绍、章节列表、独立播放条、三态与结果页视图
@@ -39,10 +39,11 @@
    - `tok_pending_demo`：展示节目介绍（只读 `<rich-text>`）、章节列表（点击任意章节从该 `start_sec` 试听）、页内独立简易播放条（使用 `wx.createInnerAudioContext`，严禁接入全局 `BackgroundAudioManager`），三块分别提供「确认无误」与「需要修改（≤500 字）」。
    - `tok_submitted_demo`（及提交后再次打开原 `token`）：展示「已提交」只读视图，回显各块决定与修改意见，隐藏提交按钮。
    - `tok_expired_demo`：展示过期说明与「请联系工作人员重新发起」提示，页面**严格不展示任何联系方式**。
-   - 截图产物：
-     - `artifacts/screenshots/01-state-pending.png`
-     - `artifacts/screenshots/02-state-submitted.png`
-     - `artifacts/screenshots/03-state-expired.png`
+   - 截图产物（说明：当前截图基于 `preview/index.html` 在 Headless Chrome 中按微信 `750rpx = 100vw` 等比视口渲染实拍，并同步预置了微信开发者工具三态编译条件以便一键复现真机/模拟器效果）：
+     - `artifacts/screenshots/01-state-pending.png`（待确认态，未选完三块时提交按钮禁用）
+     - `artifacts/screenshots/02-state-submitted.png`（已提交只读视图）
+     - `artifacts/screenshots/03-state-expired.png`（已过期态，零联系方式）
+     - `artifacts/screenshots/07-post-submit-result.png`（提交成功后的结果页）
 2. **交互与表单校验**
    - 三块未全部选择时，底部「提交确认结果」按钮保持 `disabled` 不可点且拦截提交。
    - 任意一块选择「需要修改」但意见为空或仅空格时，点击提交不发出接口请求，弹出 Toast 提示并在对应区块下方显示红字错误提示，自动滚动定位至该区块。
@@ -69,21 +70,25 @@ npm run test:coverage
 # 4. 运行静态合规检查（零境外 SDK / 零密钥 / 零联系方式 / 零全局播放器调用）
 npm run check:hygiene
 
-# 5. 使用本地 Chrome/Chromium 复现全部 6 张截图与双机型无溢出检测
+# 5. 使用本地 Chrome/Chromium 复现全部 7 张截图与双机型无溢出检测
 npm run capture:screenshots
 ```
 
 ### 微信开发者工具预览步骤
 1. 使用微信开发者工具导入项目根目录（`project.config.json` 已预置 3 个编译模式：`pending` / `submitted` / `expired`）。
-2. 执行菜单「工具 → 构建 npm」编译 `tdesign-miniprogram`。
-3. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节试听效果。
+2. **`appid` 说明**：`project.config.json` 中默认 `appid` 为占位值 `wx0000000000000000`，在微信开发者工具构建或真机预览前，请替换为项目实际 AppID 或微信公众平台「测试号」。
+3. 执行菜单「工具 → 构建 npm」编译 `tdesign-miniprogram`。
+4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:20` / `00:45` / `01:10`）试听 90 秒本地 MP3 音频的效果。
 
-## 后端接口对接说明
+## 后端接口与 S3-MINI 集成对接点
 
-当前默认启用本地 mock（`MINI_USE_MOCK=true`）。接入真实后端时，在环境变量中配置：
-- `MINI_USE_MOCK=false`
-- `MINI_API_BASE_URL=https://<客户私有云域名>`
-
-对应接口契约位于 `miniprogram/services/guestConfirmApi.ts`：
-- `GET /api/mini/podcast/confirmations/{token}`：返回 `ConfirmationRecord`（含 `status: 'pending' | 'submitted' | 'expired'`、`episode`、`submission`、`submitted_at`、`expires_at` 及统一审计软删除字段）。
-- `POST /api/mini/podcast/confirmations/{token}`：提交 `{ intro, chapters, audio }`（每项含 `decision: 'approve' | 'request_changes'` 与 `comment: string`），返回 `SubmitConfirmationResponse`。
+- **依赖工单**：`S3-MINI（会员小程序 v1）`。当前工程为可独立运行的页面模块与 mock 接口桩，合入主小程序仓库时：
+  1. 将 `miniprogram/pages/podcast/confirm/`、`miniprogram/services/guestConfirmApi.ts`、`miniprogram/types/confirmation.ts`、`miniprogram/utils/`、`miniprogram/mocks/` 迁入主工程对应目录，并在主工程 `app.json` 注册 `"pages/podcast/confirm/index"`。
+  2. 确保主工程已通过 `npm install tdesign-miniprogram` 并完成「构建 npm」。
+  3. 订阅消息与小程序码落地参数统一走 `pages/podcast/confirm/index?token=<token>` 或扫码 `?scene=token%3D<token>`（已兼容单次/二次编码与 `t=` 简写）。
+- **环境变量切换真实后端**：默认启用本地 mock（`MINI_USE_MOCK=true`），接入私有云后端时通过环境变量配置：
+  - `MINI_USE_MOCK=false`
+  - `MINI_API_BASE_URL=https://<客户私有云域名>`
+- **接口契约**（`miniprogram/services/guestConfirmApi.ts`）：
+  - `GET /api/mini/podcast/confirmations/{token}`：返回 `ConfirmationRecord`（含 `status: 'pending' | 'submitted' | 'expired'`、`episode`、`submission`、`submitted_at`、`expires_at` 及统一 UUID / `org_id` / `site_id` / 审计软删除字段）。
+  - `POST /api/mini/podcast/confirmations/{token}`：请求头附带 `X-Idempotency-Key` 防止超时重试重复写入，请求体为 `{ intro, chapters, audio }`（每项含 `decision: 'approve' | 'request_changes'` 与 `comment: string`），返回 `SubmitConfirmationResponse`；HTTP `410` 自动切过期态、HTTP `409` 自动回拉只读已提交态。

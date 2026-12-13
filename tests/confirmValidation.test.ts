@@ -1,10 +1,14 @@
 import {
   areAllSectionsSelected,
   buildSubmissionPayload,
+  countCommentChars,
   createInitialFormState,
   MAX_COMMENT_LENGTH,
+  REVIEW_SECTIONS,
+  truncateComment,
   validateConfirmationForm
 } from '../miniprogram/utils/confirmValidation';
+import { getMockConfirmation, resetMockConfirmations } from '../miniprogram/mocks/confirmationsMock';
 import { extractTokenFromQuery } from '../miniprogram/utils/tokenParser';
 import { clampSeekSeconds, formatSeconds } from '../miniprogram/utils/timeFormat';
 
@@ -44,51 +48,120 @@ describe('confirmValidation & helpers', () => {
     expect(() => buildSubmissionPayload(form)).toThrow();
   });
 
-  test('comment exceeding 500 characters is rejected', () => {
-    const form = createInitialFormState();
-    form.intro.decision = 'request_changes';
-    form.intro.comment = '改'.repeat(MAX_COMMENT_LENGTH + 1);
-    form.chapters.decision = 'approve';
-    form.audio.decision = 'approve';
+  test('per-section whitespace-only, exact 500 chars, 501 chars, and emoji surrogate pairs are validated accurately', () => {
+    for (const section of REVIEW_SECTIONS) {
+      // Whitespace-only must fail for every section
+      const wsForm = createInitialFormState();
+      wsForm.intro.decision = 'approve';
+      wsForm.chapters.decision = 'approve';
+      wsForm.audio.decision = 'approve';
+      wsForm[section].decision = 'request_changes';
+      wsForm[section].comment = '  \n\t  ';
 
-    const res = validateConfirmationForm(form);
-    expect(res.valid).toBe(false);
-    expect(res.errors.intro).toContain('500');
+      const wsRes = validateConfirmationForm(wsForm);
+      expect(wsRes.valid).toBe(false);
+      expect(wsRes.firstInvalidSection).toBe(section);
+      expect(wsRes.errors[section]).toContain('需要修改');
+
+      // Exact 500 Unicode chars (including surrogate-pair emoji) must pass
+      const exact500Form = createInitialFormState();
+      exact500Form.intro.decision = 'approve';
+      exact500Form.chapters.decision = 'approve';
+      exact500Form.audio.decision = 'approve';
+      exact500Form[section].decision = 'request_changes';
+      exact500Form[section].comment = `${'改'.repeat(498)}👍🎙`;
+      expect(countCommentChars(exact500Form[section].comment)).toBe(500);
+      expect(validateConfirmationForm(exact500Form).valid).toBe(true);
+
+      // 501 Unicode chars must fail
+      const over501Form = createInitialFormState();
+      over501Form.intro.decision = 'approve';
+      over501Form.chapters.decision = 'approve';
+      over501Form.audio.decision = 'approve';
+      over501Form[section].decision = 'request_changes';
+      over501Form[section].comment = `${'改'.repeat(499)}👍🎙`;
+      expect(countCommentChars(over501Form[section].comment)).toBe(501);
+      const overRes = validateConfirmationForm(over501Form);
+      expect(overRes.valid).toBe(false);
+      expect(overRes.errors[section]).toContain('500');
+    }
+
+    // truncateComment never splits a surrogate-pair emoji at boundary
+    const truncated = truncateComment(`${'a'.repeat(499)}😀xyz`, MAX_COMMENT_LENGTH);
+    expect(countCommentChars(truncated)).toBe(500);
+    expect(truncated.endsWith('😀')).toBe(true);
   });
 
   test('valid form builds clean trimmed submission payload', () => {
     const form = createInitialFormState();
     form.intro.decision = 'approve';
     form.chapters.decision = 'request_changes';
-    form.chapters.comment = '  第 2 章时间点建议改为 03:20  ';
+    form.chapters.comment = '  第 2 章时间点建议改为 00:25  ';
     form.audio.decision = 'approve';
 
     const payload = buildSubmissionPayload(form);
     expect(payload).toEqual({
       intro: { decision: 'approve', comment: '' },
-      chapters: { decision: 'request_changes', comment: '第 2 章时间点建议改为 03:20' },
+      chapters: { decision: 'request_changes', comment: '第 2 章时间点建议改为 00:25' },
       audio: { decision: 'approve', comment: '' }
     });
   });
 
-  test('extractTokenFromQuery supports both direct token and MiniProgram QR scene params', () => {
+  test('extractTokenFromQuery handles direct token, QR scene, malformed %, double-encoding, empty, and conflicts', () => {
     expect(extractTokenFromQuery({ token: 'tok_pending_demo' })).toBe('tok_pending_demo');
     expect(extractTokenFromQuery({ scene: encodeURIComponent('token=tok_submitted_demo') })).toBe(
       'tok_submitted_demo'
     );
+    // Double-encoded scene from WeChat QR code
+    expect(
+      extractTokenFromQuery({
+        scene: encodeURIComponent(encodeURIComponent('token=tok_pending_demo'))
+      })
+    ).toBe('tok_pending_demo');
     expect(extractTokenFromQuery({ scene: 't=tok_expired_demo&src=qr' })).toBe('tok_expired_demo');
     expect(extractTokenFromQuery({ scene: 'tok_pending_demo' })).toBe('tok_pending_demo');
+    // Malformed percent encoding must not crash
+    expect(extractTokenFromQuery({ token: '%E0%A4%A' })).toBe('');
+    expect(extractTokenFromQuery({ scene: 'token=%E0%A4%A' })).toBe('');
+    // Empty / whitespace values
+    expect(extractTokenFromQuery({ token: '   ', scene: '   ' })).toBe('');
     expect(extractTokenFromQuery({ token: 'invalid token with spaces!' })).toBe('');
     expect(extractTokenFromQuery({})).toBe('');
+    // Conflict between token and scene: explicit valid token wins; explicit invalid token does NOT silently load scene
+    expect(
+      extractTokenFromQuery({ token: 'tok_pending_demo', scene: 'token=tok_submitted_demo' })
+    ).toBe('tok_pending_demo');
+    expect(
+      extractTokenFromQuery({ token: 'bad token!', scene: 'token=tok_submitted_demo' })
+    ).toBe('');
+  });
+
+  test('mock audio metadata matches 90s MP3 asset, chapter timestamps stay in bounds, and IDs are strict UUIDs', () => {
+    resetMockConfirmations();
+    const record = getMockConfirmation('tok_pending_demo');
+    expect(record.episode).not.toBeNull();
+    const ep = record.episode!;
+    expect(ep.audio_url).toBe('/assets/audio/fictional-episode-clip.mp3');
+    expect(ep.duration_sec).toBe(90);
+    for (const ch of ep.chapters) {
+      expect(ch.start_sec).toBeGreaterThanOrEqual(0);
+      expect(ch.start_sec).toBeLessThan(ep.duration_sec);
+    }
+    // Strict RFC 4122 UUID format on audit fields
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    expect(record.id).toMatch(uuidRe);
+    expect(record.org_id).toMatch(uuidRe);
+    expect(record.site_id).toMatch(uuidRe);
+    expect(ep.id).toMatch(uuidRe);
   });
 
   test('time formatting and seek clamping handle edge values', () => {
     expect(formatSeconds(0)).toBe('00:00');
     expect(formatSeconds(65)).toBe('01:05');
-    expect(formatSeconds(1845)).toBe('30:45');
+    expect(formatSeconds(90)).toBe('01:30');
     expect(formatSeconds(-5)).toBe('00:00');
-    expect(clampSeekSeconds(-10, 100)).toBe(0);
-    expect(clampSeekSeconds(150, 100)).toBe(100);
-    expect(clampSeekSeconds(45, 100)).toBe(45);
+    expect(clampSeekSeconds(-10, 90)).toBe(0);
+    expect(clampSeekSeconds(150, 90)).toBe(90);
+    expect(clampSeekSeconds(45, 90)).toBe(45);
   });
 });

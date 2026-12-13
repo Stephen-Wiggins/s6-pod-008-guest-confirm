@@ -32,6 +32,25 @@
       top: 0;
       z-index: 30;
     }
+    .mp-capsule {
+      position: absolute;
+      right: calc(20 * var(--rpx));
+      height: calc(56 * var(--rpx));
+      padding: 0 calc(20 * var(--rpx));
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: calc(18 * var(--rpx));
+      font-size: calc(22 * var(--rpx));
+      letter-spacing: 1px;
+    }
+    .mp-capsule-sep {
+      width: 1px;
+      height: calc(28 * var(--rpx));
+      background: rgba(255, 255, 255, 0.3);
+    }
     .notice-bar {
       padding: calc(18 * var(--rpx)) calc(24 * var(--rpx));
       font-size: calc(24 * var(--rpx));
@@ -44,7 +63,7 @@
     .notice-bar.success { background: #e8f7f0; color: #198754; }
     .confirm-page {
       min-height: calc(100vh - 88 * var(--rpx));
-      padding-bottom: calc(190 * var(--rpx));
+      padding-bottom: calc(220 * var(--rpx));
       width: 100%;
     }
     .card {
@@ -413,7 +432,10 @@
   </style>
 </head>
 <body>
-  <div class="mp-navbar">嘉宾节目确认</div>
+  <div class="mp-navbar">
+    <span>嘉宾节目确认</span>
+    <span class="mp-capsule" aria-hidden="true"><span>•••</span><span class="mp-capsule-sep"></span><span>◎</span></span>
+  </div>
   <div id="app" class="confirm-page"></div>
 
   <script>
@@ -427,15 +449,16 @@
       title: '第 12 期｜从产线协同到出海交付：制造企业如何搭建数字化供应网络',
       season: 'S2 · EP12｜创始人播客栏目',
       guest: '林致远（虚构嘉宾） · 星航精密智造（虚构企业）· 联合创始人',
+      durationLabel: '01:30',
       intro: [
-        '本期《创始人播客》邀请虚构会员企业代表林致远，围绕「多工厂排产协同、海外交付周期压缩与标准化质量追溯」展开对谈，复盘团队在两年内把交付准时率提升至 96% 的关键做法。',
+        '本期《创始人播客》邀请虚构会员企业代表林致远，围绕「<strong>多工厂排产协同、海外交付周期压缩与标准化质量追溯</strong>」展开对谈，复盘团队在两年内把交付准时率提升至 96% 的关键做法。',
         '请重点核对本期文案中的企业简称、头衔表述及案例数据口径；如需微调，可在下方选择「需要修改」并写明具体位置与替换建议。'
       ],
       chapters: [
         { id: 'ch-1', time: '00:00', title: '开场与嘉宾背景：为什么切入精密部件赛道' },
-        { id: 'ch-2', time: '03:15', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
-        { id: 'ch-3', time: '10:40', title: '出海交付关键一跃：首批欧洲客户验收复盘' },
-        { id: 'ch-4', time: '20:10', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
+        { id: 'ch-2', time: '00:20', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
+        { id: 'ch-3', time: '00:45', title: '出海交付关键一跃：首批海外订单验收复盘' },
+        { id: 'ch-4', time: '01:10', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
       ]
     };
 
@@ -452,12 +475,38 @@
           </div>
         </div>
       `;
+    } else if (mode === 'result') {
+      app.innerHTML = `
+        <div class="center-state">
+          <div class="expired-card">
+            <div class="expired-icon" style="background:#e8f7f0;color:#198754;">✓</div>
+            <div class="expired-title">确认结果已提交</div>
+            <div class="expired-desc">感谢您的核对，工作人员将按您的确认意见推进后续发布流程。<br/>提交时间：2026-12-13 12:15 UTC</div>
+            <div style="margin-top:28px;padding-top:20px;border-top:1px solid #e9edf2;text-align:left;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+                <span style="font-size:14px;font-weight:500;">节目介绍</span>
+                <span class="t-tag success">确认无误</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+                <span style="font-size:14px;font-weight:500;">章节列表</span>
+                <span class="t-tag warning">需要修改</span>
+              </div>
+              <div class="readonly-comment" style="margin-top:8px;">意见：第 3 章标题建议调整为「出海交付复盘：首批海外订单验收中的三个关键节点」。</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+                <span style="font-size:14px;font-weight:500;">剪辑版本试听</span>
+                <span class="t-tag success">确认无误</span>
+              </div>
+            </div>
+            <button class="submit-btn" style="margin-top:24px;background:#f2f3ff;color:#0052d9;">查看已提交详情</button>
+          </div>
+        </div>
+      `;
     } else {
       const isSubmitted = mode === 'submitted';
       const isValidationErr = mode === 'validation_error';
       const activeChapterId = isValidationErr ? 'ch-3' : 'ch-2';
-      const currentTime = isValidationErr ? '10:40' : '03:15';
-      const progressPct = isValidationErr ? 35 : 11;
+      const currentTime = isValidationErr ? '00:45' : '00:20';
+      const progressPct = isValidationErr ? 50 : 22;
 
       const decisionIntro = isSubmitted ? 'approve' : (isValidationErr ? 'approve' : 'approve');
       const decisionChapters = isSubmitted ? 'request_changes' : (isValidationErr ? 'request_changes' : null);
@@ -552,7 +601,7 @@
                   <div class="slider-fill" style="width:${progressPct}%"></div>
                   <div class="slider-thumb" style="left:${progressPct}%"></div>
                 </div>
-                <div class="player-times"><span>${currentTime}</span><span>30:45</span></div>
+                <div class="player-times"><span>${currentTime}</span><span>${episode.durationLabel}</span></div>
               </div>
             </div>
             <div class="player-note">页内独立试听条（仅本页有效，不接入全局播放器）</div>

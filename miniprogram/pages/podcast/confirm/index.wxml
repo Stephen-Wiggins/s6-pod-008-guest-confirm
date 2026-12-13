@@ -136,20 +136,24 @@
       <view wx:if="{{viewState === 'pending'}}" class="decision-area">
         <t-radio-group
           value="{{form.intro.decision || ''}}"
+          borderless="{{true}}"
+          direction="horizontal"
           data-section="intro"
           bind:change="onDecisionChange"
           t-class="decision-radio-group"
         >
-          <t-radio value="approve" label="确认无误" />
-          <t-radio value="request_changes" label="需要修改" />
+          <t-radio value="approve" label="确认无误" block="{{false}}" />
+          <t-radio value="request_changes" label="需要修改" block="{{false}}" />
         </t-radio-group>
         <view wx:if="{{form.intro.decision === 'request_changes'}}" class="comment-box">
           <t-textarea
             value="{{form.intro.comment}}"
             placeholder="请填写节目介绍需要修改的具体内容（不超过 500 字）"
-            maxlength="500"
+            maxlength="{{500}}"
             indicator="{{true}}"
             autosize="{{true}}"
+            adjust-position="{{true}}"
+            cursor-spacing="{{120}}"
             data-section="intro"
             bind:change="onCommentChange"
           />
@@ -199,20 +203,24 @@
       <view wx:if="{{viewState === 'pending'}}" class="decision-area">
         <t-radio-group
           value="{{form.chapters.decision || ''}}"
+          borderless="{{true}}"
+          direction="horizontal"
           data-section="chapters"
           bind:change="onDecisionChange"
           t-class="decision-radio-group"
         >
-          <t-radio value="approve" label="确认无误" />
-          <t-radio value="request_changes" label="需要修改" />
+          <t-radio value="approve" label="确认无误" block="{{false}}" />
+          <t-radio value="request_changes" label="需要修改" block="{{false}}" />
         </t-radio-group>
         <view wx:if="{{form.chapters.decision === 'request_changes'}}" class="comment-box">
           <t-textarea
             value="{{form.chapters.comment}}"
             placeholder="请填写章节时间点或标题需要修改的具体意见（不超过 500 字）"
-            maxlength="500"
+            maxlength="{{500}}"
             indicator="{{true}}"
             autosize="{{true}}"
+            adjust-position="{{true}}"
+            cursor-spacing="{{120}}"
             data-section="chapters"
             bind:change="onCommentChange"
           />
@@ -253,7 +261,7 @@
               <t-slider
                 value="{{audioCurrentSec}}"
                 min="{{0}}"
-                max="{{audioDurationSec}}"
+                max="{{audioDurationSec > 0 ? audioDurationSec : 1}}"
                 bind:change="onSeekAudio"
               />
             </view>
@@ -269,20 +277,24 @@
       <view wx:if="{{viewState === 'pending'}}" class="decision-area">
         <t-radio-group
           value="{{form.audio.decision || ''}}"
+          borderless="{{true}}"
+          direction="horizontal"
           data-section="audio"
           bind:change="onDecisionChange"
           t-class="decision-radio-group"
         >
-          <t-radio value="approve" label="确认无误" />
-          <t-radio value="request_changes" label="需要修改" />
+          <t-radio value="approve" label="确认无误" block="{{false}}" />
+          <t-radio value="request_changes" label="需要修改" block="{{false}}" />
         </t-radio-group>
         <view wx:if="{{form.audio.decision === 'request_changes'}}" class="comment-box">
           <t-textarea
             value="{{form.audio.comment}}"
             placeholder="请填写剪辑版本需要修改的时间点与说明（不超过 500 字）"
-            maxlength="500"
+            maxlength="{{500}}"
             indicator="{{true}}"
             autosize="{{true}}"
+            adjust-position="{{true}}"
+            cursor-spacing="{{120}}"
             data-section="audio"
             bind:change="onCommentChange"
           />

@@ -14,6 +14,7 @@ import {
   createInitialFormState,
   MAX_COMMENT_LENGTH,
   REVIEW_SECTIONS,
+  truncateComment,
   validateConfirmationForm
 } from '../../../utils/confirmValidation';
 import { clampSeekSeconds, formatSeconds } from '../../../utils/timeFormat';
@@ -59,6 +60,7 @@ function countSelected(form: ConfirmationFormState): number {
 
 export interface ConfirmPageCustom {
   onLoad(this: ConfirmPageInstance, query?: PageEntryQuery): Promise<void>;
+  onHide(this: ConfirmPageInstance): void;
   onUnload(this: ConfirmPageInstance): void;
   onRetryLoad(this: ConfirmPageInstance): Promise<void>;
   loadConfirmation(this: ConfirmPageInstance, token: string): Promise<void>;
@@ -98,6 +100,11 @@ export function createConfirmPageConfig(
   apiClient: GuestConfirmApiClient = guestConfirmApi
 ): WechatMiniprogram.Page.Options<ConfirmPageData, ConfirmPageCustom> {
   let innerAudio: WechatMiniprogram.InnerAudioContext | null = null;
+  let audioReady = false;
+  let pendingSeekSec: number | null = null;
+  let unloaded = false;
+  let isSubmitting = false;
+  let submitIdempotencyKey = '';
 
   return {
     data: {
@@ -122,12 +129,28 @@ export function createConfirmPageConfig(
     } as ConfirmPageData,
 
     async onLoad(query?: PageEntryQuery) {
+      unloaded = false;
+      isSubmitting = false;
       const token = extractTokenFromQuery(query);
+      submitIdempotencyKey = token ? `${token}-${Date.now()}` : '';
       this.setData({ token });
       await this.loadConfirmation(token);
     },
 
+    onHide() {
+      // Strictly in-page player: pause when leaving or backgrounding page
+      if (innerAudio && this.data.audioPlaying) {
+        try {
+          innerAudio.pause();
+        } catch {
+          // Ignore platform pause errors
+        }
+        this.setData({ audioPlaying: false });
+      }
+    },
+
     onUnload() {
+      unloaded = true;
       this.destroyAudioPlayer();
     },
 
@@ -183,21 +206,52 @@ export function createConfirmPageConfig(
      */
     initAudioPlayer(audioUrl: string) {
       this.destroyAudioPlayer();
-      if (typeof wx === 'undefined' || typeof wx.createInnerAudioContext !== 'function') {
+      if (unloaded || typeof wx === 'undefined' || typeof wx.createInnerAudioContext !== 'function') {
         return;
       }
       const ctx = wx.createInnerAudioContext();
+      innerAudio = ctx;
+      audioReady = false;
+      pendingSeekSec = null;
+
+      const isActive = () => !unloaded && innerAudio === ctx;
+
       ctx.src = audioUrl;
+      if (typeof ctx.onCanplay === 'function') {
+        ctx.onCanplay(() => {
+          if (!isActive()) return;
+          audioReady = true;
+          const reportedDuration = Number(ctx.duration || 0);
+          if (Number.isFinite(reportedDuration) && reportedDuration > 0) {
+            const rounded = Math.round(reportedDuration);
+            if (rounded !== this.data.audioDurationSec) {
+              this.setData({
+                audioDurationSec: rounded,
+                audioDurationLabel: formatSeconds(rounded)
+              });
+            }
+          }
+          if (pendingSeekSec !== null) {
+            const target = clampSeekSeconds(pendingSeekSec, this.data.audioDurationSec);
+            pendingSeekSec = null;
+            ctx.seek(target);
+          }
+        });
+      }
       ctx.onPlay(() => {
+        if (!isActive()) return;
         this.setData({ audioPlaying: true });
       });
       ctx.onPause(() => {
+        if (!isActive()) return;
         this.setData({ audioPlaying: false });
       });
       ctx.onStop(() => {
+        if (!isActive()) return;
         this.setData({ audioPlaying: false });
       });
       ctx.onEnded(() => {
+        if (!isActive()) return;
         this.setData({
           audioPlaying: false,
           audioCurrentSec: 0,
@@ -205,6 +259,7 @@ export function createConfirmPageConfig(
         });
       });
       ctx.onTimeUpdate(() => {
+        if (!isActive()) return;
         const current = Math.floor(ctx.currentTime || 0);
         this.setData({
           audioCurrentSec: current,
@@ -212,23 +267,28 @@ export function createConfirmPageConfig(
         });
       });
       ctx.onError(() => {
+        if (!isActive()) return;
+        audioReady = false;
+        pendingSeekSec = null;
         this.setData({ audioPlaying: false });
         if (typeof wx.showToast === 'function') {
           wx.showToast({ title: '音频加载异常，请重试', icon: 'none' });
         }
       });
-      innerAudio = ctx;
     },
 
     destroyAudioPlayer() {
+      audioReady = false;
+      pendingSeekSec = null;
       if (innerAudio) {
+        const ctx = innerAudio;
+        innerAudio = null;
         try {
-          innerAudio.stop();
-          innerAudio.destroy();
+          ctx.stop();
+          ctx.destroy();
         } catch {
           // Safe cleanup on page unload
         }
-        innerAudio = null;
       }
     },
 
@@ -249,7 +309,11 @@ export function createConfirmPageConfig(
         audioCurrentLabel: formatSeconds(sec)
       });
       if (innerAudio) {
-        innerAudio.seek(sec);
+        if (audioReady) {
+          innerAudio.seek(sec);
+        } else {
+          pendingSeekSec = sec;
+        }
       }
     },
 
@@ -269,7 +333,11 @@ export function createConfirmPageConfig(
       });
 
       if (innerAudio) {
-        innerAudio.seek(startSec);
+        if (audioReady) {
+          innerAudio.seek(startSec);
+        } else {
+          pendingSeekSec = startSec;
+        }
         innerAudio.play();
       }
     },
@@ -307,7 +375,7 @@ export function createConfirmPageConfig(
       const section = e?.currentTarget?.dataset?.section;
       if (!section) return;
       const rawValue = String(e?.detail?.value ?? '');
-      const nextComment = rawValue.slice(0, MAX_COMMENT_LENGTH);
+      const nextComment = truncateComment(rawValue, MAX_COMMENT_LENGTH);
 
       const nextForm: ConfirmationFormState = {
         ...this.data.form,
@@ -328,7 +396,7 @@ export function createConfirmPageConfig(
     },
 
     async onSubmit(): Promise<boolean> {
-      if (this.data.viewState !== 'pending' || this.data.submitting) {
+      if (this.data.viewState !== 'pending' || this.data.submitting || isSubmitting) {
         return false;
       }
 
@@ -356,10 +424,13 @@ export function createConfirmPageConfig(
       }
 
       const payload = buildSubmissionPayload(this.data.form);
+      isSubmitting = true;
       this.setData({ submitting: true, errors: { intro: '', chapters: '', audio: '' } });
 
       try {
-        const res = await apiClient.submitConfirmation(this.data.token, payload);
+        const res = await apiClient.submitConfirmation(this.data.token, payload, {
+          idempotencyKey: submitIdempotencyKey
+        });
         this.destroyAudioPlayer();
         const updatedRecord: ConfirmationRecord | null = this.data.confirmation
           ? {
@@ -370,6 +441,7 @@ export function createConfirmPageConfig(
             }
           : null;
 
+        isSubmitting = false;
         this.setData({
           submitting: false,
           confirmation: updatedRecord,
@@ -379,8 +451,21 @@ export function createConfirmPageConfig(
         });
         return true;
       } catch (err) {
+        isSubmitting = false;
         const msg = err instanceof Error ? err.message : '提交失败，请重试';
         this.setData({ submitting: false });
+        if (msg === 'CONFIRMATION_EXPIRED') {
+          this.destroyAudioPlayer();
+          this.setData({
+            viewState: 'expired',
+            expiredReason: '该确认链接已超过有效期，当前无法继续核对或提交。'
+          });
+          return false;
+        }
+        if (msg === 'CONFIRMATION_ALREADY_SUBMITTED') {
+          await this.loadConfirmation(this.data.token);
+          return false;
+        }
         if (typeof wx !== 'undefined' && typeof wx.showToast === 'function') {
           wx.showToast({ title: msg, icon: 'none' });
         }
