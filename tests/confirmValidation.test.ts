@@ -140,13 +140,13 @@ describe('confirmValidation & helpers', () => {
     ).toBe('');
   });
 
-  test('mock audio metadata matches 92s Mandarin MP3 asset, chapter timestamps stay in bounds, and IDs are strict UUIDs', () => {
+  test('mock audio metadata matches 104s neural Mandarin MP3 asset, chapter timestamps stay in bounds, and IDs are strict UUIDs', () => {
     resetMockConfirmations();
     const record = getMockConfirmation('tok_pending_demo');
     expect(record.episode).not.toBeNull();
     const ep = record.episode!;
     expect(ep.audio_url).toBe('/assets/audio/fictional-episode-clip.mp3');
-    expect(ep.duration_sec).toBe(92);
+    expect(ep.duration_sec).toBe(104);
     for (const ch of ep.chapters) {
       expect(ch.start_sec).toBeGreaterThanOrEqual(0);
       expect(ch.start_sec).toBeLessThan(ep.duration_sec);
@@ -162,23 +162,23 @@ describe('confirmValidation & helpers', () => {
   test('time formatting, seek clamping, and chapter active lookup handle edge values', () => {
     expect(formatSeconds(0)).toBe('00:00');
     expect(formatSeconds(65)).toBe('01:05');
-    expect(formatSeconds(92)).toBe('01:32');
+    expect(formatSeconds(104)).toBe('01:44');
     expect(formatSeconds(-5)).toBe('00:00');
-    expect(clampSeekSeconds(-10, 92)).toBe(0);
-    expect(clampSeekSeconds(150, 92)).toBe(92);
-    expect(clampSeekSeconds(49, 92)).toBe(49);
+    expect(clampSeekSeconds(-10, 104)).toBe(0);
+    expect(clampSeekSeconds(150, 104)).toBe(104);
+    expect(clampSeekSeconds(57, 104)).toBe(57);
 
     const chapters = [
       { id: 'ch-1', start_sec: 0, title: 'C1' },
-      { id: 'ch-2', start_sec: 29, title: 'C2' },
-      { id: 'ch-3', start_sec: 49, title: 'C3' },
-      { id: 'ch-4', start_sec: 71, title: 'C4' }
+      { id: 'ch-2', start_sec: 34, title: 'C2' },
+      { id: 'ch-3', start_sec: 57, title: 'C3' },
+      { id: 'ch-4', start_sec: 81, title: 'C4' }
     ];
     expect(findActiveChapter(chapters, 0)?.id).toBe('ch-1');
-    expect(findActiveChapter(chapters, 28)?.id).toBe('ch-1');
-    expect(findActiveChapter(chapters, 29)?.id).toBe('ch-2');
-    expect(findActiveChapter(chapters, 55)?.id).toBe('ch-3');
-    expect(findActiveChapter(chapters, 90)?.id).toBe('ch-4');
+    expect(findActiveChapter(chapters, 33)?.id).toBe('ch-1');
+    expect(findActiveChapter(chapters, 34)?.id).toBe('ch-2');
+    expect(findActiveChapter(chapters, 62)?.id).toBe('ch-3');
+    expect(findActiveChapter(chapters, 95)?.id).toBe('ch-4');
     expect(findActiveChapter([], 10)).toBeNull();
   });
 });

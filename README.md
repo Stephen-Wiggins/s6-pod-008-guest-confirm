@@ -16,7 +16,7 @@
 │   │   └── timeFormat.ts                 # mm:ss 格式化与播放位置钳制
 │   ├── mocks/confirmationsMock.ts        # 虚构测试数据，覆盖 pending / submitted / expired 三态
 │   ├── services/guestConfirmApi.ts       # GET/POST /api/mini/podcast/confirmations/{token} 适配层
-│   ├── assets/audio/fictional-episode-clip.mp3  # 本地合成 92 秒（01:32）双人中文人声播客 mock 试听音频（与 4 章节时间点精确一致）
+│   ├── assets/audio/fictional-episode-clip.mp3  # 神经语音合成 104 秒（01:44）双人自然中文播客 mock 试听音频（44.1kHz/64kbps，与 4 章节时间点精确一致）
 │   └── pages/podcast/confirm/
 │       ├── index.json                    # 引入 TDesign 小程序组件（tdesign-miniprogram）
 │       ├── index.wxml                    # 节目介绍、章节列表、独立播放条、三态与结果页视图
@@ -81,7 +81,7 @@ npm run capture:screenshots
 1. 使用微信开发者工具导入项目根目录（`project.config.json` 已开启 `"useCompilerPlugins": ["typescript"]` 并预置 3 个编译模式：`pending` / `submitted` / `expired`）。
 2. **`appid` 说明**：`project.config.json` 中默认 `appid` 为占位值 `wx0000000000000000`，在微信开发者工具构建、真机预览或自动化复拍前，请替换为项目实际 AppID 或微信公众平台「测试号」。
 3. **必做步骤**：先在项目根目录执行 `npm install && npm run build:npm`（或在微信开发者工具菜单执行「工具 → 构建 npm」），将 `tdesign-miniprogram` 构建至 `miniprogram/miniprogram_npm/`（构建产物不入库，克隆后需构建一次）。
-4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:29` / `00:49` / `01:11`）试听 92 秒本地合成中文人声示例音频的效果（注：音频为本地 TTS 合成虚构示例，仅用于前端试听与章节跳转演示；支持 ±15 秒快进快退与章节自动高亮联动）。
+4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:34` / `00:57` / `01:21`）试听 104 秒（`01:44`）神经中文双人播客示例音频的效果（注：音频由自然中文神经语音合成，仅用于前端试听与章节跳转演示；支持 ±15 秒快进快退与章节自动高亮联动）。
 5. **原生模拟器复拍**：在微信开发者工具开启「设置 → 安全设置 → 服务端口」后，可通过微信官方 `miniprogram-automator` 连接项目并依次 `reLaunch` 三态路径、切换 375pt 窄屏与 `iPhone 14/15 Pro Max (430×932)` 复拍 `artifacts/screenshots/` 下的 8 张真模拟器截图。
 
 ## 后端接口与 S3-MINI 集成对接点

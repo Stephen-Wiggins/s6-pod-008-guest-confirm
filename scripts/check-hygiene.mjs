@@ -45,10 +45,18 @@ for (const sub of SCAN_DIRS) {
   }
 }
 
-// Verify expired WXML block has exact copy and real audio asset exists
+// Verify expired WXML block has exact copy, zero contact info, and offline-safe dot radios
 const wxml = fs.readFileSync(path.join(ROOT, 'miniprogram/pages/podcast/confirm/index.wxml'), 'utf8');
-if (!wxml.includes('请联系工作人员重新发起')) {
-  failures.push('index.wxml missing required copy: 请联系工作人员重新发起');
+const expiredMatch = wxml.match(/<!-- Expired State[\s\S]*?<!-- Post-Submit Result Page/);
+if (!expiredMatch || !expiredMatch[0].includes('请联系工作人员重新发起')) {
+  failures.push('index.wxml expired block missing required copy: 请联系工作人员重新发起');
+}
+if (expiredMatch && /1[3-9]\d{9}|[\w.-]+@[\w.-]+\.\w+|微信|wxid|tel:|mailto:|400-|open-type=["']contact["']/i.test(expiredMatch[0])) {
+  failures.push('index.wxml expired block contains forbidden contact info');
+}
+const radioDotCount = (wxml.match(/icon="dot"/g) || []).length;
+if (radioDotCount < 9) {
+  failures.push(`index.wxml expected offline-safe icon="dot" on all 3 radio groups & 6 radios, found ${radioDotCount}`);
 }
 const audioAsset = path.join(ROOT, 'miniprogram/assets/audio/fictional-episode-clip.mp3');
 if (!fs.existsSync(audioAsset) || fs.statSync(audioAsset).size === 0) {

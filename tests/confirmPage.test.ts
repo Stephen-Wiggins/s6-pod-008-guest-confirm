@@ -110,20 +110,20 @@ describe('pages/podcast/confirm/index controller', () => {
     // 1. Tap chapter BEFORE audio canplay -> queues seek and flushes on canplay
     page.onTapChapter({
       currentTarget: {
-        dataset: { id: 'ch-3', start: 49, title: '出海交付关键一跃' }
+        dataset: { id: 'ch-3', start: 57, title: '出海交付关键一跃' }
       }
     });
     expect(audio.seek).not.toHaveBeenCalled();
     expect(audio.play).toHaveBeenCalledTimes(1);
     expect(page.data.activeChapterId).toBe('ch-3');
-    expect(page.data.audioCurrentLabel).toBe('00:49');
+    expect(page.data.audioCurrentLabel).toBe('00:57');
     expect(page.data.audioPlaying).toBe(true);
 
-    audio.duration = 92;
+    audio.duration = 104;
     audio._emit('canplay');
-    expect(audio.seek).toHaveBeenCalledWith(49);
-    expect(page.data.audioDurationSec).toBe(92);
-    expect(page.data.audioDurationLabel).toBe('01:32');
+    expect(audio.seek).toHaveBeenCalledWith(57);
+    expect(page.data.audioDurationSec).toBe(104);
+    expect(page.data.audioDurationLabel).toBe('01:44');
 
     // 2. Toggle pause and play
     page.onTogglePlay();
@@ -135,23 +135,23 @@ describe('pages/podcast/confirm/index controller', () => {
     expect(page.data.audioPlaying).toBe(true);
 
     // 3. Slider seek & +/-15s skip auto-sync active chapter highlight
-    page.onSeekAudio({ detail: { value: 71 } });
-    expect(audio.seek).toHaveBeenCalledWith(71);
-    expect(page.data.audioCurrentLabel).toBe('01:11');
+    page.onSeekAudio({ detail: { value: 81 } });
+    expect(audio.seek).toHaveBeenCalledWith(81);
+    expect(page.data.audioCurrentLabel).toBe('01:21');
     expect(page.data.activeChapterId).toBe('ch-4');
 
     page.onSkipAudio({ currentTarget: { dataset: { delta: -15 } } });
-    expect(audio.seek).toHaveBeenCalledWith(56);
+    expect(audio.seek).toHaveBeenCalledWith(66);
     expect(page.data.activeChapterId).toBe('ch-3');
 
     page.onSkipAudio({ currentTarget: { dataset: { delta: 15 } } });
-    expect(audio.seek).toHaveBeenCalledWith(71);
+    expect(audio.seek).toHaveBeenCalledWith(81);
     expect(page.data.activeChapterId).toBe('ch-4');
 
     // 4. Time update syncs chapter and audio error resets safely
-    audio.currentTime = 32.4;
+    audio.currentTime = 38.4;
     audio._emit('timeUpdate');
-    expect(page.data.audioCurrentLabel).toBe('00:32');
+    expect(page.data.audioCurrentLabel).toBe('00:38');
     expect(page.data.activeChapterId).toBe('ch-2');
 
     audio._emit('error');
@@ -175,12 +175,12 @@ describe('pages/podcast/confirm/index controller', () => {
     expect(audio.stop).toHaveBeenCalled();
     expect(audio.destroy).toHaveBeenCalled();
 
-    audio.currentTime = 85;
+    audio.currentTime = 95;
     audio._emit('play');
     audio._emit('timeUpdate');
     audio._emit('error');
     expect(page.data.audioPlaying).toBe(false);
-    expect(page.data.audioCurrentLabel).toBe('00:32');
+    expect(page.data.audioCurrentLabel).toBe('00:38');
     expect(wxMock.showToast).not.toHaveBeenCalled();
   });
 

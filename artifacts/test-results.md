@@ -65,15 +65,15 @@ Time:        0.591 s, estimated 1 s
 Ran all test suites.
 ```
 
-## 试听音频真实时长核验（双人中文人声合成示例，与 `duration_sec = 92` 及 4 章节精确一致）
+## 试听音频真实时长核验（自然中文神经双人语音示例，44.1kHz / 64kbps，与 `duration_sec = 104` 及 4 章节精确一致）
 
 ```bash
 $ ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 miniprogram/assets/audio/fictional-episode-clip.mp3
 ```
 
 ```text
-duration=92.089887
-size=461027
+duration=104.248095
+size=834499
 ```
 
 ## 静态合规审计（零境外 SDK / 零密钥 / 零联系方式 / 零全局播放器调用 / 音频资产存在）
