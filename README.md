@@ -39,8 +39,9 @@
    - `tok_pending_demo`：展示节目介绍（只读 `<rich-text>`）、章节列表（点击任意章节从该 `start_sec` 试听）、页内独立简易播放条（使用 `wx.createInnerAudioContext`，严禁接入全局 `BackgroundAudioManager`），三块分别提供「确认无误」与「需要修改（≤500 字）」。
    - `tok_submitted_demo`（及提交后再次打开原 `token`）：展示「已提交」只读视图，回显各块决定与修改意见，隐藏提交按钮。
    - `tok_expired_demo`：展示过期说明与「请联系工作人员重新发起」提示，页面**严格不展示任何联系方式**。
-   - 截图产物（说明：当前截图基于 `preview/index.html` 在 Headless Chrome 中按微信 `750rpx = 100vw` 等比视口渲染实拍，并同步预置了微信开发者工具三态编译条件以便一键复现真机/模拟器效果）：
+   - 截图产物（**全部由微信开发者工具 `2.02.2612010` / 基础库 `3.18.2` 官方真模拟器 + `miniprogram-automator` 实拍，零控制台异常**）：
      - `artifacts/screenshots/01-state-pending.png`（待确认态，未选完三块时提交按钮禁用）
+     - `artifacts/screenshots/01b-state-pending-player.png`（待确认态下半屏：章节列表 + 页内独立深色播放条）
      - `artifacts/screenshots/02-state-submitted.png`（已提交只读视图）
      - `artifacts/screenshots/03-state-expired.png`（已过期态，零联系方式）
      - `artifacts/screenshots/07-post-submit-result.png`（提交成功后的结果页）
@@ -50,7 +51,7 @@
    - 覆盖证据：全量 Jest 单元测试 + 截图 `artifacts/screenshots/06-validation-missing-comment.png`。
 3. **双机型无溢出**
    - 采用 `750rpx` 弹性布局、`word-break: break-word`、`overflow-x: hidden` 与 `env(safe-area-inset-bottom)` 底部适配。
-   - 实测在 **iPhone SE（375×667）** 与 **iPhone 15 Pro Max（430×932）** 尺寸下 `scrollWidth === innerWidth`（`overflowX: false`）：
+   - 在微信开发者工具真模拟器 **375px 窄屏（iPhone SE 同宽）** 与 **iPhone 14/15 Pro Max（430×932）** 下均实测 `pageWidth === windowWidth`（`overflowX: false`）：
      - `artifacts/screenshots/04-responsive-iphone-se-375x667.png`
      - `artifacts/screenshots/05-responsive-iphone-15-pro-max-430x932.png`
      - `artifacts/screenshots/overflow-check-report.json`

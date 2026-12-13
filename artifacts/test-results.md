@@ -91,24 +91,18 @@ Exit code: `0`
 HYGIENE CHECK PASSED (21 files scanned): zero overseas SDKs, zero hardcoded secrets, zero global player usage in confirm page, zero PII/contact info.
 ```
 
-## Headless Chrome 实拍 7 张视口截图 + 双机型无溢出验证（按 750rpx = 100vw）
+## 微信开发者工具真模拟器实拍（2.02.2612010 / SDK 3.18.2 / miniprogram-automator，0 控制台异常）
 
-```bash
-$ npm run capture:screenshots
-```
-
-Exit code: `0`
+实测数据见 `artifacts/screenshots/overflow-check-report.json`：
 
 ```text
-> s6-pod-008-guest-confirm-miniprogram@1.0.0 capture:screenshots
-> node scripts/capture-screenshots.mjs
-
-CAPTURED 01-state-pending.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 462744 bytes
-CAPTURED 02-state-submitted.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 424560 bytes
-CAPTURED 03-state-expired.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 53617 bytes
-CAPTURED 04-responsive-iphone-se-375x667.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 439639 bytes
-CAPTURED 05-responsive-iphone-15-pro-max-430x932.png | 430x932 | scrollWidth=430 <= innerWidth=430 (overflowX=false) | 511992 bytes
-CAPTURED 06-validation-missing-comment.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 481372 bytes
-CAPTURED 07-post-submit-result.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 101844 bytes
-ALL 7 SCREENSHOTS CAPTURED & ZERO-OVERFLOW VERIFIED.
+01-state-pending.png                     | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | allSelected=false, selectedCount=1, activeChapterId=ch-2
+01b-state-pending-player.png             | 390x844 (iPhone 12/13 Pro)   | 下半屏章节列表 + 深色独立播放条 + 禁用提交栏
+02-state-submitted.png                   | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | viewState=submitted
+03-state-expired.png                     | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | viewState=expired (zero contact details)
+04-responsive-iphone-se-375x667.png      | 375px narrow iPhone viewport | pageWidth=375 <= windowWidth=375 (overflowX=false)
+05-responsive-iphone-15-pro-max-430x932.png | 430x932 (iPhone 14/15 Pro Max) | pageWidth=430 <= windowWidth=430 (overflowX=false)
+06-validation-missing-comment.png        | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | blocked=false, 原生 Toast + 红框 + 红字提示
+07-post-submit-result.png                | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | submittedOk=true, viewState=result
+CONSOLE_EXCEPTIONS: 0
 ```

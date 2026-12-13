@@ -6,21 +6,27 @@
 
   <!-- Network / Unexpected Error -->
   <view wx:elif="{{viewState === 'error'}}" class="center-state">
-    <t-result
-      theme="error"
-      title="加载失败"
-      description="{{loadError || '网络开小差了，请稍后重试'}}"
-    />
-    <view class="state-action">
-      <t-button theme="primary" size="medium" bind:tap="onRetryLoad">重新加载</t-button>
+    <view class="expired-card">
+      <view class="status-badge status-badge--error">!</view>
+      <t-result
+        theme="error"
+        icon="{{false}}"
+        title="加载失败"
+        description="{{loadError || '网络开小差了，请稍后重试'}}"
+      />
+      <view class="state-action">
+        <t-button theme="primary" size="medium" block bind:tap="onRetryLoad">重新加载</t-button>
+      </view>
     </view>
   </view>
 
   <!-- Expired State (Strictly NO contact details displayed) -->
   <view wx:elif="{{viewState === 'expired'}}" class="center-state expired-state">
     <view class="expired-card">
+      <view class="status-badge status-badge--warning">!</view>
       <t-result
         theme="warning"
+        icon="{{false}}"
         title="确认链接已过期"
         description="{{expiredReason}}"
       />
@@ -31,8 +37,10 @@
   <!-- Post-Submit Result Page (just submitted) -->
   <view wx:elif="{{viewState === 'result'}}" class="result-wrapper">
     <view class="result-card">
+      <view class="status-badge status-badge--success">✓</view>
       <t-result
         theme="success"
+        icon="{{false}}"
         title="确认结果已提交"
         description="感谢您的核对，工作人员将按您的确认意见推进后续发布流程。"
       />
@@ -89,12 +97,14 @@
       wx:if="{{viewState === 'submitted'}}"
       visible="{{true}}"
       theme="success"
-      content="已提交确认结果（只读视图），提交时间：{{formattedSubmittedAt}}"
+      prefix-icon="{{false}}"
+      content="✓ 已提交确认结果（只读视图）· {{formattedSubmittedAt}}"
     />
     <t-notice-bar
       wx:else
       visible="{{true}}"
       theme="info"
+      prefix-icon="{{false}}"
       content="请依次核对节目介绍、章节列表与剪辑版试听，三块全部选择后可提交"
     />
 
