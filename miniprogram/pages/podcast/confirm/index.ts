@@ -17,7 +17,11 @@ import {
   truncateComment,
   validateConfirmationForm
 } from '../../../utils/confirmValidation';
-import { clampSeekSeconds, formatSeconds } from '../../../utils/timeFormat';
+import {
+  clampSeekSeconds,
+  findActiveChapter,
+  formatSeconds
+} from '../../../utils/timeFormat';
 import { extractTokenFromQuery, PageEntryQuery } from '../../../utils/tokenParser';
 
 export type ConfirmViewState =
@@ -68,6 +72,10 @@ export interface ConfirmPageCustom {
   destroyAudioPlayer(this: ConfirmPageInstance): void;
   onTogglePlay(this: ConfirmPageInstance): void;
   onSeekAudio(this: ConfirmPageInstance, e: { detail?: { value?: number } }): void;
+  onSkipAudio(
+    this: ConfirmPageInstance,
+    e: { currentTarget?: { dataset?: { delta?: number | string } } }
+  ): void;
   onTapChapter(
     this: ConfirmPageInstance,
     e: { currentTarget?: { dataset?: { id?: string; start?: number; title?: string } } }
@@ -261,9 +269,16 @@ export function createConfirmPageConfig(
       ctx.onTimeUpdate(() => {
         if (!isActive()) return;
         const current = Math.floor(ctx.currentTime || 0);
+        const matched = findActiveChapter(this.data.confirmation?.episode?.chapters, current);
         this.setData({
           audioCurrentSec: current,
-          audioCurrentLabel: formatSeconds(current)
+          audioCurrentLabel: formatSeconds(current),
+          ...(matched
+            ? {
+                activeChapterId: matched.id,
+                activeChapterTitle: `当前试听：${matched.title}`
+              }
+            : {})
         });
       });
       ctx.onError(() => {
@@ -304,9 +319,16 @@ export function createConfirmPageConfig(
     onSeekAudio(e: { detail?: { value?: number } }) {
       const rawSec = Number(e?.detail?.value ?? 0);
       const sec = clampSeekSeconds(rawSec, this.data.audioDurationSec);
+      const matched = findActiveChapter(this.data.confirmation?.episode?.chapters, sec);
       this.setData({
         audioCurrentSec: sec,
-        audioCurrentLabel: formatSeconds(sec)
+        audioCurrentLabel: formatSeconds(sec),
+        ...(matched
+          ? {
+              activeChapterId: matched.id,
+              activeChapterTitle: `当前试听：${matched.title}`
+            }
+          : {})
       });
       if (innerAudio) {
         if (audioReady) {
@@ -315,6 +337,13 @@ export function createConfirmPageConfig(
           pendingSeekSec = sec;
         }
       }
+    },
+
+    onSkipAudio(e: { currentTarget?: { dataset?: { delta?: number | string } } }) {
+      const delta = Number(e?.currentTarget?.dataset?.delta ?? 0);
+      if (!Number.isFinite(delta) || delta === 0) return;
+      const target = clampSeekSeconds(this.data.audioCurrentSec + delta, this.data.audioDurationSec);
+      this.onSeekAudio({ detail: { value: target } });
     },
 
     onTapChapter(e: {

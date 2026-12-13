@@ -28,7 +28,7 @@ export function createMockInnerAudio(): MockInnerAudioContext {
   const ctx: MockInnerAudioContext = {
     src: '',
     currentTime: 0,
-    duration: 90,
+    duration: 92,
     play: jest.fn(() => ctx._emit('play')),
     pause: jest.fn(() => ctx._emit('pause')),
     stop: jest.fn(() => ctx._emit('stop')),

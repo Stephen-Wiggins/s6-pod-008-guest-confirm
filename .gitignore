@@ -1,4 +1,6 @@
 node_modules/
+miniprogram/miniprogram_npm/
+project.private.config.json
 artifacts/.chrome-profile/
 artifacts/coverage/
 .DS_Store

@@ -449,16 +449,16 @@
       title: '第 12 期｜从产线协同到出海交付：制造企业如何搭建数字化供应网络',
       season: 'S2 · EP12｜创始人播客栏目',
       guest: '林致远（虚构嘉宾） · 星航精密智造（虚构企业）· 联合创始人',
-      durationLabel: '01:30',
+      durationLabel: '01:32',
       intro: [
         '本期《创始人播客》邀请虚构会员企业代表林致远，围绕「<strong>多工厂排产协同、海外交付周期压缩与标准化质量追溯</strong>」展开对谈，复盘团队在两年内把交付准时率提升至 96% 的关键做法。',
         '请重点核对本期文案中的企业简称、头衔表述及案例数据口径；如需微调，可在下方选择「需要修改」并写明具体位置与替换建议。'
       ],
       chapters: [
         { id: 'ch-1', time: '00:00', title: '开场与嘉宾背景：为什么切入精密部件赛道' },
-        { id: 'ch-2', time: '00:20', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
-        { id: 'ch-3', time: '00:45', title: '出海交付关键一跃：首批海外订单验收复盘' },
-        { id: 'ch-4', time: '01:10', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
+        { id: 'ch-2', time: '00:29', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
+        { id: 'ch-3', time: '00:49', title: '出海交付关键一跃：首批海外订单验收复盘' },
+        { id: 'ch-4', time: '01:11', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
       ]
     };
 
@@ -505,8 +505,8 @@
       const isSubmitted = mode === 'submitted';
       const isValidationErr = mode === 'validation_error';
       const activeChapterId = isValidationErr ? 'ch-3' : 'ch-2';
-      const currentTime = isValidationErr ? '00:45' : '00:20';
-      const progressPct = isValidationErr ? 50 : 22;
+      const currentTime = isValidationErr ? '00:49' : '00:29';
+      const progressPct = isValidationErr ? 53 : 32;
 
       const decisionIntro = isSubmitted ? 'approve' : (isValidationErr ? 'approve' : 'approve');
       const decisionChapters = isSubmitted ? 'request_changes' : (isValidationErr ? 'request_changes' : null);

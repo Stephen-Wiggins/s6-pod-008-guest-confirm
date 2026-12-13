@@ -16,7 +16,7 @@
 │   │   └── timeFormat.ts                 # mm:ss 格式化与播放位置钳制
 │   ├── mocks/confirmationsMock.ts        # 虚构测试数据，覆盖 pending / submitted / expired 三态
 │   ├── services/guestConfirmApi.ts       # GET/POST /api/mini/podcast/confirmations/{token} 适配层
-│   ├── assets/audio/fictional-episode-clip.mp3  # 本地合成 90 秒（01:30）MP3 试听音频（与 mock 时长及 4 个章节时间点精确一致）
+│   ├── assets/audio/fictional-episode-clip.mp3  # 本地合成 92 秒（01:32）双人中文人声播客 mock 试听音频（与 4 章节时间点精确一致）
 │   └── pages/podcast/confirm/
 │       ├── index.json                    # 引入 TDesign 小程序组件（tdesign-miniprogram）
 │       ├── index.wxml                    # 节目介绍、章节列表、独立播放条、三态与结果页视图
@@ -75,10 +75,10 @@ npm run capture:screenshots
 ```
 
 ### 微信开发者工具预览步骤
-1. 使用微信开发者工具导入项目根目录（`project.config.json` 已预置 3 个编译模式：`pending` / `submitted` / `expired`）。
+1. 使用微信开发者工具导入项目根目录（`project.config.json` 已开启 `"useCompilerPlugins": ["typescript"]` 并预置 3 个编译模式：`pending` / `submitted` / `expired`）。
 2. **`appid` 说明**：`project.config.json` 中默认 `appid` 为占位值 `wx0000000000000000`，在微信开发者工具构建或真机预览前，请替换为项目实际 AppID 或微信公众平台「测试号」。
-3. 执行菜单「工具 → 构建 npm」编译 `tdesign-miniprogram`。
-4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:20` / `00:45` / `01:10`）试听 90 秒本地 MP3 音频的效果。
+3. **必做步骤**：先在项目根目录执行 `npm install`，再在微信开发者工具菜单执行「工具 → 构建 npm」编译 `tdesign-miniprogram` 至 `miniprogram/miniprogram_npm/`（构建产物不入库，克隆后需构建一次）。
+4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:29` / `00:49` / `01:11`）试听 92 秒本地合成中文人声 mock 播客片段的效果（支持 ±15 秒快进快退与章节自动高亮联动）。
 
 ## 后端接口与 S3-MINI 集成对接点
 

@@ -17,3 +17,28 @@ export function clampSeekSeconds(targetSec: number, durationSec: number): number
   }
   return Math.min(targetSec, durationSec);
 }
+
+export interface ChapterTimeEntry {
+  id: string;
+  start_sec: number;
+  title: string;
+}
+
+export function findActiveChapter<T extends ChapterTimeEntry>(
+  chapters: T[] | undefined,
+  currentSec: number
+): T | null {
+  if (!chapters || chapters.length === 0) {
+    return null;
+  }
+  const safeSec = Number.isFinite(currentSec) && currentSec >= 0 ? currentSec : 0;
+  let active = chapters[0];
+  for (const ch of chapters) {
+    if (safeSec >= ch.start_sec) {
+      active = ch;
+    } else {
+      break;
+    }
+  }
+  return active;
+}

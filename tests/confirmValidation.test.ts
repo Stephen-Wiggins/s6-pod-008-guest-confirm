@@ -10,7 +10,11 @@ import {
 } from '../miniprogram/utils/confirmValidation';
 import { getMockConfirmation, resetMockConfirmations } from '../miniprogram/mocks/confirmationsMock';
 import { extractTokenFromQuery } from '../miniprogram/utils/tokenParser';
-import { clampSeekSeconds, formatSeconds } from '../miniprogram/utils/timeFormat';
+import {
+  clampSeekSeconds,
+  findActiveChapter,
+  formatSeconds
+} from '../miniprogram/utils/timeFormat';
 
 describe('confirmValidation & helpers', () => {
   test('submit is disabled when 0, 1, or 2 sections are selected', () => {
@@ -136,13 +140,13 @@ describe('confirmValidation & helpers', () => {
     ).toBe('');
   });
 
-  test('mock audio metadata matches 90s MP3 asset, chapter timestamps stay in bounds, and IDs are strict UUIDs', () => {
+  test('mock audio metadata matches 92s Mandarin MP3 asset, chapter timestamps stay in bounds, and IDs are strict UUIDs', () => {
     resetMockConfirmations();
     const record = getMockConfirmation('tok_pending_demo');
     expect(record.episode).not.toBeNull();
     const ep = record.episode!;
     expect(ep.audio_url).toBe('/assets/audio/fictional-episode-clip.mp3');
-    expect(ep.duration_sec).toBe(90);
+    expect(ep.duration_sec).toBe(92);
     for (const ch of ep.chapters) {
       expect(ch.start_sec).toBeGreaterThanOrEqual(0);
       expect(ch.start_sec).toBeLessThan(ep.duration_sec);
@@ -155,13 +159,26 @@ describe('confirmValidation & helpers', () => {
     expect(ep.id).toMatch(uuidRe);
   });
 
-  test('time formatting and seek clamping handle edge values', () => {
+  test('time formatting, seek clamping, and chapter active lookup handle edge values', () => {
     expect(formatSeconds(0)).toBe('00:00');
     expect(formatSeconds(65)).toBe('01:05');
-    expect(formatSeconds(90)).toBe('01:30');
+    expect(formatSeconds(92)).toBe('01:32');
     expect(formatSeconds(-5)).toBe('00:00');
-    expect(clampSeekSeconds(-10, 90)).toBe(0);
-    expect(clampSeekSeconds(150, 90)).toBe(90);
-    expect(clampSeekSeconds(45, 90)).toBe(45);
+    expect(clampSeekSeconds(-10, 92)).toBe(0);
+    expect(clampSeekSeconds(150, 92)).toBe(92);
+    expect(clampSeekSeconds(49, 92)).toBe(49);
+
+    const chapters = [
+      { id: 'ch-1', start_sec: 0, title: 'C1' },
+      { id: 'ch-2', start_sec: 29, title: 'C2' },
+      { id: 'ch-3', start_sec: 49, title: 'C3' },
+      { id: 'ch-4', start_sec: 71, title: 'C4' }
+    ];
+    expect(findActiveChapter(chapters, 0)?.id).toBe('ch-1');
+    expect(findActiveChapter(chapters, 28)?.id).toBe('ch-1');
+    expect(findActiveChapter(chapters, 29)?.id).toBe('ch-2');
+    expect(findActiveChapter(chapters, 55)?.id).toBe('ch-3');
+    expect(findActiveChapter(chapters, 90)?.id).toBe('ch-4');
+    expect(findActiveChapter([], 10)).toBeNull();
   });
 });

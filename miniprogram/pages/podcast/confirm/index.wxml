@@ -100,19 +100,52 @@
 
     <!-- Episode Header Card -->
     <view class="card header-card">
-      <view class="header-top">
-        <t-tag size="small" theme="primary" variant="light">{{confirmation.episode.season_episode_label}}</t-tag>
-        <t-tag
-          size="small"
-          variant="light"
-          theme="{{viewState === 'submitted' ? 'success' : 'warning'}}"
-        >{{viewState === 'submitted' ? '已提交' : '待确认'}}</t-tag>
+      <view class="header-main">
+        <view class="episode-cover">
+          <view class="cover-eyebrow">PODCAST</view>
+          <view class="cover-num">EP12</view>
+          <view class="cover-bars">
+            <view class="cover-bar cover-bar--1"></view>
+            <view class="cover-bar cover-bar--2"></view>
+            <view class="cover-bar cover-bar--3"></view>
+            <view class="cover-bar cover-bar--4"></view>
+          </view>
+        </view>
+        <view class="header-meta">
+          <view class="header-top">
+            <t-tag size="small" theme="primary" variant="light">{{confirmation.episode.season_episode_label}}</t-tag>
+            <t-tag
+              size="small"
+              variant="light"
+              theme="{{viewState === 'submitted' ? 'success' : 'warning'}}"
+            >{{viewState === 'submitted' ? '已提交' : '待确认'}}</t-tag>
+          </view>
+          <view class="episode-title">{{confirmation.episode.title}}</view>
+        </view>
       </view>
-      <view class="episode-title">{{confirmation.episode.title}}</view>
-      <view class="episode-guest">
-        <text>{{confirmation.episode.guest_display_name}}</text>
-        <text class="divider-dot">·</text>
-        <text>{{confirmation.episode.guest_company_title}}</text>
+      <view class="episode-guest-row">
+        <view class="episode-guest">
+          <text>{{confirmation.episode.guest_display_name}}</text>
+          <text class="divider-dot">·</text>
+          <text>{{confirmation.episode.guest_company_title}}</text>
+        </view>
+        <view class="duration-pill">剪辑试听 {{audioDurationLabel}}</view>
+      </view>
+
+      <!-- Live 3-section review checklist (pending only) -->
+      <view wx:if="{{viewState === 'pending'}}" class="progress-pills">
+        <view class="progress-pill {{form.intro.decision === 'approve' ? 'progress-pill--ok' : (form.intro.decision === 'request_changes' ? 'progress-pill--edit' : '')}}">
+          <text class="pill-step">01</text>
+          <text>介绍{{form.intro.decision === 'approve' ? ' ✓' : (form.intro.decision === 'request_changes' ? ' ✎' : '')}}</text>
+        </view>
+        <view class="progress-pill {{form.chapters.decision === 'approve' ? 'progress-pill--ok' : (form.chapters.decision === 'request_changes' ? 'progress-pill--edit' : '')}}">
+          <text class="pill-step">02</text>
+          <text>章节{{form.chapters.decision === 'approve' ? ' ✓' : (form.chapters.decision === 'request_changes' ? ' ✎' : '')}}</text>
+        </view>
+        <view class="progress-pill {{form.audio.decision === 'approve' ? 'progress-pill--ok' : (form.audio.decision === 'request_changes' ? 'progress-pill--edit' : '')}}">
+          <text class="pill-step">03</text>
+          <text>剪辑版{{form.audio.decision === 'approve' ? ' ✓' : (form.audio.decision === 'request_changes' ? ' ✎' : '')}}</text>
+        </view>
       </view>
     </view>
 
@@ -134,6 +167,7 @@
 
       <!-- Decision controls (pending) -->
       <view wx:if="{{viewState === 'pending'}}" class="decision-area">
+        <view class="decision-prompt">请确认本块内容：</view>
         <t-radio-group
           value="{{form.intro.decision || ''}}"
           borderless="{{true}}"
@@ -145,7 +179,7 @@
           <t-radio value="approve" label="确认无误" block="{{false}}" />
           <t-radio value="request_changes" label="需要修改" block="{{false}}" />
         </t-radio-group>
-        <view wx:if="{{form.intro.decision === 'request_changes'}}" class="comment-box">
+        <view wx:if="{{form.intro.decision === 'request_changes'}}" class="comment-box {{errors.intro ? 'comment-box--error' : ''}}">
           <t-textarea
             value="{{form.intro.comment}}"
             placeholder="请填写节目介绍需要修改的具体内容（不超过 500 字）"
@@ -201,6 +235,7 @@
       </view>
 
       <view wx:if="{{viewState === 'pending'}}" class="decision-area">
+        <view class="decision-prompt">请确认本块内容：</view>
         <t-radio-group
           value="{{form.chapters.decision || ''}}"
           borderless="{{true}}"
@@ -212,7 +247,7 @@
           <t-radio value="approve" label="确认无误" block="{{false}}" />
           <t-radio value="request_changes" label="需要修改" block="{{false}}" />
         </t-radio-group>
-        <view wx:if="{{form.chapters.decision === 'request_changes'}}" class="comment-box">
+        <view wx:if="{{form.chapters.decision === 'request_changes'}}" class="comment-box {{errors.chapters ? 'comment-box--error' : ''}}">
           <t-textarea
             value="{{form.chapters.comment}}"
             placeholder="请填写章节时间点或标题需要修改的具体意见（不超过 500 字）"
@@ -251,30 +286,40 @@
       </view>
 
       <view class="mini-player">
-        <view class="player-row">
+        <view class="player-top-meta">
+          <view class="player-chapter-label">{{activeChapterTitle || '当前试听：剪辑版全片'}}</view>
+          <view class="player-status-pill {{audioPlaying ? 'player-status-pill--live' : ''}}">
+            {{audioPlaying ? '试听中' : '已暂停'}}
+          </view>
+        </view>
+        <view class="player-slider-wrap">
+          <t-slider
+            value="{{audioCurrentSec}}"
+            min="{{0}}"
+            max="{{audioDurationSec > 0 ? audioDurationSec : 1}}"
+            bind:change="onSeekAudio"
+          />
+        </view>
+        <view class="player-times">
+          <text>{{audioCurrentLabel}}</text>
+          <text>{{audioDurationLabel}}</text>
+        </view>
+        <view class="player-controls">
+          <view class="skip-btn" data-delta="-15" bind:tap="onSkipAudio">-15s</view>
           <view class="play-btn" bind:tap="onTogglePlay">
-            {{audioPlaying ? '暂停' : '试听'}}
-          </view>
-          <view class="player-info">
-            <view class="player-chapter-label">{{activeChapterTitle || '当前试听：剪辑版全片'}}</view>
-            <view class="player-slider-wrap">
-              <t-slider
-                value="{{audioCurrentSec}}"
-                min="{{0}}"
-                max="{{audioDurationSec > 0 ? audioDurationSec : 1}}"
-                bind:change="onSeekAudio"
-              />
+            <view wx:if="{{audioPlaying}}" class="pause-icon">
+              <view class="pause-bar"></view>
+              <view class="pause-bar"></view>
             </view>
-            <view class="player-times">
-              <text>{{audioCurrentLabel}}</text>
-              <text>{{audioDurationLabel}}</text>
-            </view>
+            <view wx:else class="play-triangle"></view>
           </view>
+          <view class="skip-btn" data-delta="15" bind:tap="onSkipAudio">+15s</view>
         </view>
         <view class="player-note">页内独立试听条（仅本页有效，不接入全局播放器）</view>
       </view>
 
       <view wx:if="{{viewState === 'pending'}}" class="decision-area">
+        <view class="decision-prompt">请确认本块内容：</view>
         <t-radio-group
           value="{{form.audio.decision || ''}}"
           borderless="{{true}}"
@@ -286,7 +331,7 @@
           <t-radio value="approve" label="确认无误" block="{{false}}" />
           <t-radio value="request_changes" label="需要修改" block="{{false}}" />
         </t-radio-group>
-        <view wx:if="{{form.audio.decision === 'request_changes'}}" class="comment-box">
+        <view wx:if="{{form.audio.decision === 'request_changes'}}" class="comment-box {{errors.audio ? 'comment-box--error' : ''}}">
           <t-textarea
             value="{{form.audio.comment}}"
             placeholder="请填写剪辑版本需要修改的时间点与说明（不超过 500 字）"
