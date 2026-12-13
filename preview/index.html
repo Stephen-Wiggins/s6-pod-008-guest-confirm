@@ -74,6 +74,29 @@
       box-shadow: 0 calc(4 * var(--rpx)) calc(16 * var(--rpx)) rgba(31, 42, 68, 0.05);
       overflow: hidden;
     }
+    .header-main {
+      display: flex;
+      align-items: flex-start;
+      gap: calc(22 * var(--rpx));
+    }
+    .episode-cover {
+      width: calc(128 * var(--rpx));
+      height: calc(128 * var(--rpx));
+      border-radius: calc(18 * var(--rpx));
+      background: linear-gradient(145deg, #1f2a44 0%, #2f4269 65%, #3c4f76 100%);
+      color: #f6e7cb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 calc(8 * var(--rpx)) calc(20 * var(--rpx)) rgba(31, 42, 68, 0.22);
+    }
+    .cover-eyebrow { font-size: calc(16 * var(--rpx)); letter-spacing: 1px; opacity: 0.78; }
+    .cover-num { margin-top: calc(4 * var(--rpx)); font-size: calc(30 * var(--rpx)); font-weight: 700; color: #ffffff; }
+    .cover-bars { margin-top: calc(10 * var(--rpx)); display: flex; align-items: flex-end; gap: calc(5 * var(--rpx)); height: calc(18 * var(--rpx)); }
+    .cover-bar { width: calc(5 * var(--rpx)); border-radius: 999px; background: #e4572e; }
+    .header-meta { flex: 1; min-width: 0; }
     .header-top {
       display: flex;
       align-items: center;
@@ -81,6 +104,46 @@
       gap: calc(12 * var(--rpx));
       flex-wrap: wrap;
     }
+    .episode-guest-row {
+      margin-top: calc(18 * var(--rpx));
+      padding-top: calc(16 * var(--rpx));
+      border-top: 1px solid #eff2f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(12 * var(--rpx));
+      flex-wrap: wrap;
+    }
+    .duration-pill {
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: calc(20 * var(--rpx));
+      color: #1f2a44;
+      background: #f3ede2;
+      padding: calc(6 * var(--rpx)) calc(14 * var(--rpx));
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .progress-pills {
+      margin-top: calc(18 * var(--rpx));
+      display: flex;
+      gap: calc(12 * var(--rpx));
+    }
+    .progress-pill {
+      flex: 1;
+      min-width: 0;
+      padding: calc(10 * var(--rpx)) calc(12 * var(--rpx));
+      border-radius: calc(10 * var(--rpx));
+      background: #f5f7fa;
+      color: #6b778c;
+      font-size: calc(22 * var(--rpx));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(6 * var(--rpx));
+      border: 1px solid #e6ebf2;
+    }
+    .progress-pill.ok { background: #eaf7f0; color: #198754; border-color: #bfe6d0; font-weight: 500; }
+    .progress-pill.edit { background: #fef5e7; color: #b45309; border-color: #f6d5a3; font-weight: 500; }
     .t-tag {
       display: inline-flex;
       align-items: center;
@@ -191,24 +254,53 @@
       flex-shrink: 0;
     }
     .mini-player {
-      padding: calc(22 * var(--rpx));
-      border-radius: calc(14 * var(--rpx));
-      background: #1f2a44;
+      padding: calc(26 * var(--rpx)) calc(24 * var(--rpx)) calc(22 * var(--rpx));
+      border-radius: calc(16 * var(--rpx));
+      background: linear-gradient(155deg, #1b253d 0%, #243354 100%);
       color: #ffffff;
+      box-shadow: 0 calc(8 * var(--rpx)) calc(22 * var(--rpx)) rgba(27, 37, 61, 0.18);
     }
-    .player-row {
+    .player-top-meta {
       display: flex;
       align-items: center;
-      gap: calc(20 * var(--rpx));
+      justify-content: space-between;
+      gap: calc(14 * var(--rpx));
+    }
+    .player-status-pill {
+      font-size: calc(20 * var(--rpx));
+      padding: calc(4 * var(--rpx)) calc(14 * var(--rpx));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+    .player-status-pill.live {
+      background: rgba(228, 87, 46, 0.26);
+      color: #ffb89e;
+    }
+    .player-controls {
+      margin-top: calc(18 * var(--rpx));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(44 * var(--rpx));
+    }
+    .skip-btn {
+      padding: calc(10 * var(--rpx)) calc(22 * var(--rpx));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: calc(22 * var(--rpx));
+      font-weight: 500;
     }
     .play-btn {
-      width: calc(96 * var(--rpx));
-      height: calc(96 * var(--rpx));
+      width: calc(88 * var(--rpx));
+      height: calc(88 * var(--rpx));
       border-radius: 50%;
       background: #e4572e;
       color: #ffffff;
-      font-size: calc(26 * var(--rpx));
-      font-weight: 600;
+      box-shadow: 0 calc(6 * var(--rpx)) calc(18 * var(--rpx)) rgba(228, 87, 46, 0.4);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -216,10 +308,21 @@
       border: none;
       cursor: pointer;
     }
-    .player-info { flex: 1; min-width: 0; }
+    .play-triangle {
+      width: 0;
+      height: 0;
+      margin-left: calc(6 * var(--rpx));
+      border-top: calc(15 * var(--rpx)) solid transparent;
+      border-bottom: calc(15 * var(--rpx)) solid transparent;
+      border-left: calc(24 * var(--rpx)) solid #ffffff;
+    }
+    .pause-icon { display: flex; gap: calc(10 * var(--rpx)); }
+    .pause-bar { width: calc(8 * var(--rpx)); height: calc(28 * var(--rpx)); border-radius: 2px; background: #ffffff; }
     .player-chapter-label {
+      flex: 1;
+      min-width: 0;
       font-size: calc(24 * var(--rpx));
-      color: #e8dcc8;
+      color: #f2e5cf;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -260,8 +363,16 @@
     }
     .decision-area {
       margin-top: calc(24 * var(--rpx));
-      padding-top: calc(20 * var(--rpx));
-      border-top: 1px solid #edf0f5;
+      padding: calc(20 * var(--rpx)) calc(22 * var(--rpx));
+      border-radius: calc(14 * var(--rpx));
+      background: #f8f9fc;
+      border: 1px solid #eaedf3;
+    }
+    .decision-prompt {
+      font-size: calc(23 * var(--rpx));
+      font-weight: 500;
+      color: #5a667a;
+      margin-bottom: calc(12 * var(--rpx));
     }
     .radio-row {
       display: flex;
@@ -285,8 +396,8 @@
       justify-content: center;
     }
     .radio-dot.checked {
-      border-color: #0052d9;
-      background: #0052d9;
+      border-color: #1f2a44;
+      background: #1f2a44;
       box-shadow: inset 0 0 0 4px #ffffff;
     }
     .comment-box {
@@ -356,14 +467,14 @@
       height: calc(84 * var(--rpx));
       border-radius: calc(12 * var(--rpx));
       border: none;
-      background: #0052d9;
+      background: #1f2a44;
       color: #ffffff;
       font-size: calc(30 * var(--rpx));
       font-weight: 600;
       cursor: pointer;
     }
     .submit-btn:disabled {
-      background: #b5c7ff;
+      background: #a9b5cc;
       cursor: not-allowed;
     }
     .center-state {
@@ -524,12 +635,36 @@
         </div>
 
         <div class="card">
-          <div class="header-top">
-            <span class="t-tag primary">${episode.season}</span>
-            <span class="t-tag ${isSubmitted ? 'success' : 'warning'}">${isSubmitted ? '已提交' : '待确认'}</span>
+          <div class="header-main">
+            <div class="episode-cover">
+              <div class="cover-eyebrow">PODCAST</div>
+              <div class="cover-num">EP12</div>
+              <div class="cover-bars">
+                <div class="cover-bar" style="height:calc(8 * var(--rpx));"></div>
+                <div class="cover-bar" style="height:calc(16 * var(--rpx));"></div>
+                <div class="cover-bar" style="height:calc(12 * var(--rpx));"></div>
+                <div class="cover-bar" style="height:calc(18 * var(--rpx));"></div>
+              </div>
+            </div>
+            <div class="header-meta">
+              <div class="header-top">
+                <span class="t-tag primary">${episode.season}</span>
+                <span class="t-tag ${isSubmitted ? 'success' : 'warning'}">${isSubmitted ? '已提交' : '待确认'}</span>
+              </div>
+              <div class="episode-title">${episode.title}</div>
+            </div>
           </div>
-          <div class="episode-title">${episode.title}</div>
-          <div class="episode-guest">${episode.guest}</div>
+          <div class="episode-guest-row">
+            <div class="episode-guest" style="margin-top:0;flex:1;min-width:0;">${episode.guest}</div>
+            <div class="duration-pill">剪辑试听 ${episode.durationLabel}</div>
+          </div>
+          ${!isSubmitted ? `
+            <div class="progress-pills">
+              <div class="progress-pill ${decisionIntro === 'approve' ? 'ok' : (decisionIntro === 'request_changes' ? 'edit' : '')}">01 介绍${decisionIntro === 'approve' ? ' ✓' : (decisionIntro === 'request_changes' ? ' ✎' : '')}</div>
+              <div class="progress-pill ${decisionChapters === 'approve' ? 'ok' : (decisionChapters === 'request_changes' ? 'edit' : '')}">02 章节${decisionChapters === 'approve' ? ' ✓' : (decisionChapters === 'request_changes' ? ' ✎' : '')}</div>
+              <div class="progress-pill ${decisionAudio === 'approve' ? 'ok' : (decisionAudio === 'request_changes' ? 'edit' : '')}">03 剪辑版${decisionAudio === 'approve' ? ' ✓' : (decisionAudio === 'request_changes' ? ' ✎' : '')}</div>
+            </div>
+          ` : ''}
         </div>
 
         <div class="card">
@@ -543,6 +678,7 @@
           </div>
           ${!isSubmitted ? `
             <div class="decision-area">
+              <div class="decision-prompt">请确认本块内容：</div>
               <div class="radio-row">
                 <span class="radio-opt"><span class="radio-dot ${decisionIntro === 'approve' ? 'checked' : ''}"></span>确认无误</span>
                 <span class="radio-opt"><span class="radio-dot ${decisionIntro === 'request_changes' ? 'checked' : ''}"></span>需要修改</span>
@@ -571,6 +707,7 @@
             <div class="readonly-comment"><strong>修改意见：</strong>第 3 章标题建议调整为「出海交付复盘：首批海外订单验收中的三个关键节点」。</div>
           ` : `
             <div class="decision-area">
+              <div class="decision-prompt">请确认本块内容：</div>
               <div class="radio-row">
                 <span class="radio-opt"><span class="radio-dot ${decisionChapters === 'approve' ? 'checked' : ''}"></span>确认无误</span>
                 <span class="radio-opt"><span class="radio-dot ${decisionChapters === 'request_changes' ? 'checked' : ''}"></span>需要修改</span>
@@ -593,21 +730,25 @@
             ${isSubmitted ? '<span class="t-tag success">确认无误</span>' : ''}
           </div>
           <div class="mini-player">
-            <div class="player-row">
-              <button class="play-btn">${isValidationErr ? '暂停' : '试听'}</button>
-              <div class="player-info">
-                <div class="player-chapter-label">当前试听：${episode.chapters.find(c => c.id === activeChapterId).title}</div>
-                <div class="slider-track">
-                  <div class="slider-fill" style="width:${progressPct}%"></div>
-                  <div class="slider-thumb" style="left:${progressPct}%"></div>
-                </div>
-                <div class="player-times"><span>${currentTime}</span><span>${episode.durationLabel}</span></div>
-              </div>
+            <div class="player-top-meta">
+              <div class="player-chapter-label">当前试听：${episode.chapters.find(c => c.id === activeChapterId).title}</div>
+              <div class="player-status-pill ${isValidationErr ? 'live' : ''}">${isValidationErr ? '试听中' : '已暂停'}</div>
             </div>
-            <div class="player-note">页内独立试听条（仅本页有效，不接入全局播放器）</div>
+            <div class="slider-track">
+              <div class="slider-fill" style="width:${progressPct}%"></div>
+              <div class="slider-thumb" style="left:${progressPct}%"></div>
+            </div>
+            <div class="player-times"><span>${currentTime}</span><span>${episode.durationLabel}</span></div>
+            <div class="player-controls">
+              <span class="skip-btn">-15s</span>
+              <button class="play-btn" aria-label="播放暂停">${isValidationErr ? '<span class="pause-icon"><span class="pause-bar"></span><span class="pause-bar"></span></span>' : '<span class="play-triangle"></span>'}</button>
+              <span class="skip-btn">+15s</span>
+            </div>
+            <div class="player-note" style="text-align:center;">页内独立试听条（仅本页有效，不接入全局播放器）</div>
           </div>
           ${!isSubmitted ? `
             <div class="decision-area">
+              <div class="decision-prompt">请确认本块内容：</div>
               <div class="radio-row">
                 <span class="radio-opt"><span class="radio-dot ${decisionAudio === 'approve' ? 'checked' : ''}"></span>确认无误</span>
                 <span class="radio-opt"><span class="radio-dot ${decisionAudio === 'request_changes' ? 'checked' : ''}"></span>需要修改</span>

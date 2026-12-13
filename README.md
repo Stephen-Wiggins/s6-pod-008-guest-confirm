@@ -58,8 +58,9 @@
 ## 运行与测试方法
 
 ```bash
-# 1. 安装依赖
+# 1. 安装依赖并构建小程序 npm 组件（或使用微信开发者工具「工具 → 构建 npm」）
 npm install
+npm run build:npm
 
 # 2. TypeScript 严格类型检查
 npm run typecheck
@@ -77,8 +78,8 @@ npm run capture:screenshots
 ### 微信开发者工具预览步骤
 1. 使用微信开发者工具导入项目根目录（`project.config.json` 已开启 `"useCompilerPlugins": ["typescript"]` 并预置 3 个编译模式：`pending` / `submitted` / `expired`）。
 2. **`appid` 说明**：`project.config.json` 中默认 `appid` 为占位值 `wx0000000000000000`，在微信开发者工具构建或真机预览前，请替换为项目实际 AppID 或微信公众平台「测试号」。
-3. **必做步骤**：先在项目根目录执行 `npm install`，再在微信开发者工具菜单执行「工具 → 构建 npm」编译 `tdesign-miniprogram` 至 `miniprogram/miniprogram_npm/`（构建产物不入库，克隆后需构建一次）。
-4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:29` / `00:49` / `01:11`）试听 92 秒本地合成中文人声 mock 播客片段的效果（支持 ±15 秒快进快退与章节自动高亮联动）。
+3. **必做步骤**：先在项目根目录执行 `npm install && npm run build:npm`（或在微信开发者工具菜单执行「工具 → 构建 npm」），将 `tdesign-miniprogram` 构建至 `miniprogram/miniprogram_npm/`（构建产物不入库，克隆后需构建一次）。
+4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:29` / `00:49` / `01:11`）试听 92 秒本地合成中文人声示例音频的效果（注：音频为本地 TTS 合成虚构示例，仅用于前端试听与章节跳转演示；支持 ±15 秒快进快退与章节自动高亮联动）。
 
 ## 后端接口与 S3-MINI 集成对接点
 

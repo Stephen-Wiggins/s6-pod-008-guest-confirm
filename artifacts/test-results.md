@@ -1,5 +1,20 @@
 # S6-POD-008 实测验证记录（真实命令与原始输出）
 
+## 小程序 npm 组件构建（TDesign 9 个页面组件校验）
+
+```bash
+$ npm run build:npm
+```
+
+Exit code: `0`
+
+```text
+> s6-pod-008-guest-confirm-miniprogram@1.0.0 build:npm
+> node scripts/build-npm.mjs
+
+BUILT miniprogram_npm/tdesign-miniprogram (9 page components verified).
+```
+
 ## TypeScript 类型检查
 
 ```bash
@@ -46,11 +61,11 @@ PASS tests/confirmValidation.test.ts
 Test Suites: 2 passed, 2 total
 Tests:       14 passed, 14 total
 Snapshots:   0 total
-Time:        1.189 s
+Time:        1.296 s
 Ran all test suites.
 ```
 
-## 试听音频真实时长核验（双人中文人声播客 mock，与 `duration_sec = 92` 及 4 章节精确一致）
+## 试听音频真实时长核验（双人中文人声合成示例，与 `duration_sec = 92` 及 4 章节精确一致）
 
 ```bash
 $ ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 miniprogram/assets/audio/fictional-episode-clip.mp3
@@ -73,7 +88,7 @@ Exit code: `0`
 > s6-pod-008-guest-confirm-miniprogram@1.0.0 check:hygiene
 > node scripts/check-hygiene.mjs
 
-HYGIENE CHECK PASSED (20 files scanned): zero overseas SDKs, zero hardcoded secrets, zero global player usage in confirm page, zero PII/contact info.
+HYGIENE CHECK PASSED (21 files scanned): zero overseas SDKs, zero hardcoded secrets, zero global player usage in confirm page, zero PII/contact info.
 ```
 
 ## Headless Chrome 实拍 7 张视口截图 + 双机型无溢出验证（按 750rpx = 100vw）
@@ -88,12 +103,12 @@ Exit code: `0`
 > s6-pod-008-guest-confirm-miniprogram@1.0.0 capture:screenshots
 > node scripts/capture-screenshots.mjs
 
-CAPTURED 01-state-pending.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 325176 bytes
-CAPTURED 02-state-submitted.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 316795 bytes
+CAPTURED 01-state-pending.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 462744 bytes
+CAPTURED 02-state-submitted.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 424560 bytes
 CAPTURED 03-state-expired.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 53617 bytes
-CAPTURED 04-responsive-iphone-se-375x667.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 310941 bytes
-CAPTURED 05-responsive-iphone-15-pro-max-430x932.png | 430x932 | scrollWidth=430 <= innerWidth=430 (overflowX=false) | 355715 bytes
-CAPTURED 06-validation-missing-comment.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 352110 bytes
+CAPTURED 04-responsive-iphone-se-375x667.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 439639 bytes
+CAPTURED 05-responsive-iphone-15-pro-max-430x932.png | 430x932 | scrollWidth=430 <= innerWidth=430 (overflowX=false) | 511992 bytes
+CAPTURED 06-validation-missing-comment.png | 375x667 | scrollWidth=375 <= innerWidth=375 (overflowX=false) | 481372 bytes
 CAPTURED 07-post-submit-result.png | 390x844 | scrollWidth=390 <= innerWidth=390 (overflowX=false) | 101844 bytes
 ALL 7 SCREENSHOTS CAPTURED & ZERO-OVERFLOW VERIFIED.
 ```

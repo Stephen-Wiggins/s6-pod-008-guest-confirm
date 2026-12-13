@@ -174,5 +174,9 @@ const exitDone = new Promise((resolve) => chrome.once('exit', resolve));
 chrome.kill();
 await Promise.race([exitDone, new Promise((r) => setTimeout(r, 2000))]);
 server.close();
-fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+try {
+  fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+} catch {
+  // Ignore transient Chrome profile lock on teardown
+}
 console.log(`ALL ${SHOTS.length} SCREENSHOTS CAPTURED & ZERO-OVERFLOW VERIFIED.`);

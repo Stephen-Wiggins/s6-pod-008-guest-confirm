@@ -14,5 +14,5 @@
     "baseUrl": "."
   },
   "include": ["miniprogram/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", "artifacts", "preview"]
+  "exclude": ["node_modules", "miniprogram/miniprogram_npm", "artifacts", "preview"]
 }

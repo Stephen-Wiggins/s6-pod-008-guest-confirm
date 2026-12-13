@@ -4,6 +4,7 @@
   "private": true,
   "description": "S6-POD-008 会员空间平台 · 嘉宾确认页（微信小程序原生 + TypeScript + TDesign）",
   "scripts": {
+    "build:npm": "node scripts/build-npm.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:coverage": "jest --coverage",
