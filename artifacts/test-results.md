@@ -43,13 +43,13 @@ Exit code: `0`
 -----------------------|---------|----------|---------|---------|---------------------------------
 File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s               
 -----------------------|---------|----------|---------|---------|---------------------------------
-All files              |   88.04 |    68.75 |   90.19 |   89.84 |                                 
+All files              |    90.2 |    72.53 |   96.07 |   92.09 |                                 
  mocks                 |   83.33 |       25 |     100 |   83.33 |                                 
   confirmationsMock.ts |   83.33 |       25 |     100 |   83.33 | 130,143,146,149                 
- pages/podcast/confirm |   91.93 |    71.69 |   96.42 |   95.34 |                                 
-  index.ts             |   91.93 |    71.69 |   96.42 |   95.34 | 218,236,259,262-263,337,366,520 
- services              |      40 |    19.04 |   33.33 |      40 |                                 
-  guestConfirmApi.ts   |      40 |    19.04 |   33.33 |      40 | 31-54,63,66,72,93-97            
+ pages/podcast/confirm |    92.1 |    71.96 |   96.42 |   95.45 |                                 
+  index.ts             |    92.1 |    71.96 |   96.42 |   95.45 | 227,245,268,271-272,346,375,529 
+ services              |   63.33 |    52.38 |   83.33 |   63.33 |                                 
+  guestConfirmApi.ts   |   63.33 |    52.38 |   83.33 |   63.33 | 44,47-54,63,66,93-97            
  utils                 |   96.11 |     83.6 |     100 |   96.96 |                                 
   confirmValidation.ts |     100 |    77.27 |     100 |     100 | 21,58,108-114,122               
   timeFormat.ts        |   95.65 |    88.88 |     100 |   95.65 | 16                              
@@ -59,9 +59,9 @@ PASS tests/confirmPage.test.ts
 PASS tests/confirmValidation.test.ts
 
 Test Suites: 2 passed, 2 total
-Tests:       14 passed, 14 total
+Tests:       15 passed, 15 total
 Snapshots:   0 total
-Time:        1.296 s
+Time:        0.591 s, estimated 1 s
 Ran all test suites.
 ```
 
@@ -96,13 +96,13 @@ HYGIENE CHECK PASSED (21 files scanned): zero overseas SDKs, zero hardcoded secr
 实测数据见 `artifacts/screenshots/overflow-check-report.json`：
 
 ```text
-01-state-pending.png                     | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | allSelected=false, selectedCount=1, activeChapterId=ch-2
-01b-state-pending-player.png             | 390x844 (iPhone 12/13 Pro)   | 下半屏章节列表 + 深色独立播放条 + 禁用提交栏
-02-state-submitted.png                   | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | viewState=submitted
-03-state-expired.png                     | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | viewState=expired (zero contact details)
-04-responsive-iphone-se-375x667.png      | 375px narrow iPhone viewport | pageWidth=375 <= windowWidth=375 (overflowX=false)
-05-responsive-iphone-15-pro-max-430x932.png | 430x932 (iPhone 14/15 Pro Max) | pageWidth=430 <= windowWidth=430 (overflowX=false)
-06-validation-missing-comment.png        | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | blocked=false, 原生 Toast + 红框 + 红字提示
-07-post-submit-result.png                | 390x844 (iPhone 12/13 Pro)   | pageWidth=390 <= windowWidth=390 (overflowX=false) | submittedOk=true, viewState=result
+01-state-pending.png                        | 390x844 (iPhone 12/13 Pro)           | pageWidth=390 <= windowWidth=390 (overflowX=false, consoleExceptions=0) | allSelected=false, selectedCount=1, activeChapterId=ch-2
+01b-state-pending-player.png                | 390x844 (iPhone 12/13 Pro, scroll=600)| pageWidth=390 <= windowWidth=390 (overflowX=false, consoleExceptions=0) | 下半屏章节列表 + 深色独立播放条 + 禁用提交栏
+02-state-submitted.png                      | 390x844 (iPhone 12/13 Pro)           | pageWidth=390 <= windowWidth=390 (overflowX=false, consoleExceptions=0) | viewState=submitted
+03-state-expired.png                        | 390x844 (iPhone 12/13 Pro)           | pageWidth=390 <= windowWidth=390 (overflowX=false, consoleExceptions=0) | viewState=expired (zero contact details)
+04-responsive-375w-narrow.png               | 375x812 (375pt iPhone SE 同宽窄屏)    | pageWidth=375 <= windowWidth=375 (overflowX=false, consoleExceptions=0)
+05-responsive-iphone-15-pro-max-430x932.png | 430x932 (iPhone 14/15 Pro Max)       | pageWidth=430 <= windowWidth=430 (overflowX=false, consoleExceptions=0)
+06-validation-missing-comment.png           | 390x844 (iPhone 12/13 Pro)           | pageWidth=390 <= windowWidth=390 (overflowX=false, consoleExceptions=0) | blocked=false, 原生 Toast + 红框 + 红字提示
+07-post-submit-result.png                   | 390x844 (iPhone 12/13 Pro)           | pageWidth=390 <= windowWidth=390 (overflowX=false, consoleExceptions=0) | submittedOk=true, viewState=result
 CONSOLE_EXCEPTIONS: 0
 ```

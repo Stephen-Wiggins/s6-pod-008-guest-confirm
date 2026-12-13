@@ -26,11 +26,12 @@
 │   ├── wxMock.ts                         # 微信 API mock（断言零调用全局 BackgroundAudioManager）
 │   ├── confirmValidation.test.ts         # 校验、token/scene 解析与边界单元测试
 │   └── confirmPage.test.ts               # 页面三态、未选完禁提交、空意见提示、重开只读与音频单测
-├── preview/index.html                    # 等比 750rpx 视觉与无溢出核验页
+├── preview/index.html                    # 可选浏览器 750rpx H5 静态排版辅助预览页
 ├── scripts/
-│   ├── capture-screenshots.mjs           # Headless Chrome 实拍 3 状态 + 双机型无溢出截图脚本
+│   ├── build-npm.mjs                     # 构建并校验 miniprogram/miniprogram_npm/tdesign-miniprogram
+│   ├── capture-screenshots.mjs           # 可选 H5 辅助截图脚本（输出到独立目录 artifacts/preview-screenshots/，不覆盖真模拟器截图）
 │   └── check-hygiene.mjs                 # 静态合规检查（零境外 SDK、零硬编码密钥、零联系方式）
-└── artifacts/screenshots/                # 实测生成的 PNG 截图与溢出检查报告
+└── artifacts/screenshots/                # 微信开发者工具真模拟器实拍的 8 张原生 PNG 截图与溢出报告
 ```
 
 ## 核心功能与验收标准对照
@@ -51,10 +52,10 @@
    - 覆盖证据：全量 Jest 单元测试 + 截图 `artifacts/screenshots/06-validation-missing-comment.png`。
 3. **双机型无溢出**
    - 采用 `750rpx` 弹性布局、`word-break: break-word`、`overflow-x: hidden` 与 `env(safe-area-inset-bottom)` 底部适配。
-   - 在微信开发者工具真模拟器 **375px 窄屏（iPhone SE 同宽）** 与 **iPhone 14/15 Pro Max（430×932）** 下均实测 `pageWidth === windowWidth`（`overflowX: false`）：
-     - `artifacts/screenshots/04-responsive-iphone-se-375x667.png`
+   - 在微信开发者工具 `2.02.2612010` 真模拟器内置 **375pt 窄屏机型（iPhone 12/13 mini 375×812，与 iPhone SE 375pt 横向宽度一致）** 与 **iPhone 14/15 Pro Max（430×932）** 下均实测 `pageWidth === windowWidth`（`overflowX: false`、`consoleExceptions: 0`）：
+     - `artifacts/screenshots/04-responsive-375w-narrow.png`
      - `artifacts/screenshots/05-responsive-iphone-15-pro-max-430x932.png`
-     - `artifacts/screenshots/overflow-check-report.json`
+     - `artifacts/screenshots/overflow-check-report.json`（覆盖全部 8 张原生截图）
 
 ## 运行与测试方法
 
@@ -72,15 +73,16 @@ npm run test:coverage
 # 4. 运行静态合规检查（零境外 SDK / 零密钥 / 零联系方式 / 零全局播放器调用）
 npm run check:hygiene
 
-# 5. 使用本地 Chrome/Chromium 复现全部 7 张截图与双机型无溢出检测
+# 5. （可选）运行 H5 辅助布局检查（输出至独立目录 artifacts/preview-screenshots/，不会覆盖真模拟器截图）
 npm run capture:screenshots
 ```
 
-### 微信开发者工具预览步骤
+### 微信开发者工具预览与原生复拍步骤
 1. 使用微信开发者工具导入项目根目录（`project.config.json` 已开启 `"useCompilerPlugins": ["typescript"]` 并预置 3 个编译模式：`pending` / `submitted` / `expired`）。
-2. **`appid` 说明**：`project.config.json` 中默认 `appid` 为占位值 `wx0000000000000000`，在微信开发者工具构建或真机预览前，请替换为项目实际 AppID 或微信公众平台「测试号」。
+2. **`appid` 说明**：`project.config.json` 中默认 `appid` 为占位值 `wx0000000000000000`，在微信开发者工具构建、真机预览或自动化复拍前，请替换为项目实际 AppID 或微信公众平台「测试号」。
 3. **必做步骤**：先在项目根目录执行 `npm install && npm run build:npm`（或在微信开发者工具菜单执行「工具 → 构建 npm」），将 `tdesign-miniprogram` 构建至 `miniprogram/miniprogram_npm/`（构建产物不入库，克隆后需构建一次）。
 4. 在顶部编译条件切换 3 个 mock `token` 即可查看全部三种状态及点击章节（`00:00` / `00:29` / `00:49` / `01:11`）试听 92 秒本地合成中文人声示例音频的效果（注：音频为本地 TTS 合成虚构示例，仅用于前端试听与章节跳转演示；支持 ±15 秒快进快退与章节自动高亮联动）。
+5. **原生模拟器复拍**：在微信开发者工具开启「设置 → 安全设置 → 服务端口」后，可通过微信官方 `miniprogram-automator` 连接项目并依次 `reLaunch` 三态路径、切换 375pt 窄屏与 `iPhone 14/15 Pro Max (430×932)` 复拍 `artifacts/screenshots/` 下的 8 张真模拟器截图。
 
 ## 后端接口与 S3-MINI 集成对接点
 
@@ -88,9 +90,9 @@ npm run capture:screenshots
   1. 将 `miniprogram/pages/podcast/confirm/`、`miniprogram/services/guestConfirmApi.ts`、`miniprogram/types/confirmation.ts`、`miniprogram/utils/`、`miniprogram/mocks/` 迁入主工程对应目录，并在主工程 `app.json` 注册 `"pages/podcast/confirm/index"`。
   2. 确保主工程已通过 `npm install tdesign-miniprogram` 并完成「构建 npm」。
   3. 订阅消息与小程序码落地参数统一走 `pages/podcast/confirm/index?token=<token>` 或扫码 `?scene=token%3D<token>`（已兼容单次/二次编码与 `t=` 简写）。
-- **环境变量切换真实后端**：默认启用本地 mock（`MINI_USE_MOCK=true`），接入私有云后端时通过环境变量配置：
-  - `MINI_USE_MOCK=false`
-  - `MINI_API_BASE_URL=https://<客户私有云域名>`
+- **环境配置注入方式（`miniprogram/config/env.ts`）**：默认启用本地 mock（`useMock: true`）。接入真实私有云后端时支持两种标准方式（优先级从高到低）：
+  1. **构建期环境变量注入**（CI / 打包插件替换 `process.env.MINI_USE_MOCK=false`、`process.env.MINI_API_BASE_URL=https://<客户私有云域名>`）；
+  2. **微信运行时宿主注入（推荐在 S3-MINI 中使用）**：微信原生运行时无 `process.env`，可在主工程 `app.ts` 的 `App({ globalData: { envConfig: { useMock: false, apiBaseUrl: '...' } } })` 按 `wx.getAccountInfoSync().miniProgram.envVersion`（`develop`/`trial`/`release`）注入真实后端地址。
 - **接口契约**（`miniprogram/services/guestConfirmApi.ts`）：
-  - `GET /api/mini/podcast/confirmations/{token}`：返回 `ConfirmationRecord`（含 `status: 'pending' | 'submitted' | 'expired'`、`episode`、`submission`、`submitted_at`、`expires_at` 及统一 UUID / `org_id` / `site_id` / 审计软删除字段）。
+  - `GET /api/mini/podcast/confirmations/{token}`：返回 `ConfirmationRecord`（含 `status: 'pending' | 'submitted' | 'expired'`、`episode`、`submission`、`submitted_at`、`expires_at` 及统一 UUID / `org_id` / `site_id` / 审计软删除字段）；若服务端直接返回 HTTP `410`，页面自动进入「已过期」视图（零联系方式、不可提交）。
   - `POST /api/mini/podcast/confirmations/{token}`：请求头附带 `X-Idempotency-Key` 防止超时重试重复写入，请求体为 `{ intro, chapters, audio }`（每项含 `decision: 'approve' | 'request_changes'` 与 `comment: string`），返回 `SubmitConfirmationResponse`；HTTP `410` 自动切过期态、HTTP `409` 自动回拉只读已提交态。

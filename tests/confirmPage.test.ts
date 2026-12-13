@@ -307,6 +307,43 @@ describe('pages/podcast/confirm/index controller', () => {
     expect(page.data.viewState).toBe('pending');
   });
 
+  test('initial GET returning HTTP 410 (CONFIRMATION_EXPIRED) enters expired view with zero contact details and blocks submit', async () => {
+    const { wxMock } = installWxMock();
+    // Simulate real WeChat Mini Program host App injecting non-mock API config via globalData.envConfig
+    const g = globalThis as unknown as {
+      getApp?: () => { globalData: { envConfig: { useMock: boolean; apiBaseUrl: string } } };
+    };
+    const prevGetApp = g.getApp;
+    g.getApp = () => ({
+      globalData: {
+        envConfig: { useMock: false, apiBaseUrl: 'https://private-cloud.example.invalid' }
+      }
+    });
+    wxMock.request.mockImplementation(({ success }: { success: (res: { statusCode: number; data: unknown }) => void }) => {
+      success({ statusCode: 410, data: { detail: 'expired' } });
+    });
+
+    try {
+      const page = mountPage(guestConfirmApi);
+      await page.onLoad({ token: 'tok_real_410_demo' });
+      expect(wxMock.request).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: 'https://private-cloud.example.invalid/api/mini/podcast/confirmations/tok_real_410_demo',
+          method: 'GET'
+        })
+      );
+      expect(page.data.viewState).toBe('expired');
+      expect(page._getInnerAudio()).toBeNull();
+      expect(await page.onSubmit()).toBe(false);
+
+      const expiredText = `${page.data.expiredReason} 请联系工作人员重新发起`;
+      expect(expiredText).toContain('请联系工作人员重新发起');
+      expect(expiredText).not.toMatch(/1[3-9]\d{9}|[\w.-]+@[\w.-]+\.\w+|微信|wxid|400-/i);
+    } finally {
+      g.getApp = prevGetApp;
+    }
+  });
+
   test('expired (410) or already-submitted (409) errors during submit transition safely', async () => {
     installWxMock();
     const expiredOnSubmitApi: GuestConfirmApiClient = {

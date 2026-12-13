@@ -8,10 +8,12 @@
     "screenHeight": 844,
     "pageWidth": 390,
     "pageHeight": 753,
-    "overflowX": false
+    "scrollTop": 0,
+    "overflowX": false,
+    "consoleExceptions": 0
   },
   {
-    "shot": "06-validation-missing-comment.png",
+    "shot": "01b-state-pending-player.png",
     "renderer": "WeChat DevTools Simulator (iPhone 12/13 (Pro), SDK 3.18.2)",
     "windowWidth": 390,
     "windowHeight": 753,
@@ -19,18 +21,9 @@
     "screenHeight": 844,
     "pageWidth": 390,
     "pageHeight": 753,
-    "overflowX": false
-  },
-  {
-    "shot": "07-post-submit-result.png",
-    "renderer": "WeChat DevTools Simulator (iPhone 12/13 (Pro), SDK 3.18.2)",
-    "windowWidth": 390,
-    "windowHeight": 753,
-    "screenWidth": 390,
-    "screenHeight": 844,
-    "pageWidth": 390,
-    "pageHeight": 753,
-    "overflowX": false
+    "scrollTop": 600,
+    "overflowX": false,
+    "consoleExceptions": 0
   },
   {
     "shot": "02-state-submitted.png",
@@ -41,7 +34,9 @@
     "screenHeight": 844,
     "pageWidth": 390,
     "pageHeight": 753,
-    "overflowX": false
+    "scrollTop": 0,
+    "overflowX": false,
+    "consoleExceptions": 0
   },
   {
     "shot": "03-state-expired.png",
@@ -52,18 +47,22 @@
     "screenHeight": 844,
     "pageWidth": 390,
     "pageHeight": 753,
-    "overflowX": false
+    "scrollTop": 0,
+    "overflowX": false,
+    "consoleExceptions": 0
   },
   {
-    "shot": "04-responsive-iphone-se-375x667.png",
-    "renderer": "WeChat DevTools Simulator (375px narrow iPhone viewport, SDK 3.18.2)",
+    "shot": "04-responsive-375w-narrow.png",
+    "renderer": "WeChat DevTools Simulator (iPhone 12/13 mini 375pt width matching iPhone SE width, SDK 3.18.2)",
     "windowWidth": 375,
     "windowHeight": 721,
     "screenWidth": 375,
     "screenHeight": 812,
     "pageWidth": 375,
     "pageHeight": 721,
-    "overflowX": false
+    "scrollTop": 0,
+    "overflowX": false,
+    "consoleExceptions": 0
   },
   {
     "shot": "05-responsive-iphone-15-pro-max-430x932.png",
@@ -74,6 +73,34 @@
     "screenHeight": 932,
     "pageWidth": 430,
     "pageHeight": 834,
-    "overflowX": false
+    "scrollTop": 0,
+    "overflowX": false,
+    "consoleExceptions": 0
+  },
+  {
+    "shot": "06-validation-missing-comment.png",
+    "renderer": "WeChat DevTools Simulator (iPhone 12/13 (Pro), SDK 3.18.2)",
+    "windowWidth": 390,
+    "windowHeight": 753,
+    "screenWidth": 390,
+    "screenHeight": 844,
+    "pageWidth": 390,
+    "pageHeight": 753,
+    "scrollTop": 460,
+    "overflowX": false,
+    "consoleExceptions": 0
+  },
+  {
+    "shot": "07-post-submit-result.png",
+    "renderer": "WeChat DevTools Simulator (iPhone 12/13 (Pro), SDK 3.18.2)",
+    "windowWidth": 390,
+    "windowHeight": 753,
+    "screenWidth": 390,
+    "screenHeight": 844,
+    "pageWidth": 390,
+    "pageHeight": 753,
+    "scrollTop": 0,
+    "overflowX": false,
+    "consoleExceptions": 0
   }
 ]

@@ -3,5 +3,6 @@ miniprogram/miniprogram_npm/
 project.private.config.json
 artifacts/.chrome-profile/
 artifacts/coverage/
+artifacts/preview-screenshots/
 .DS_Store
 *.log

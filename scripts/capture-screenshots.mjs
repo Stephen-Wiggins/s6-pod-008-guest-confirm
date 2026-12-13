@@ -5,7 +5,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 const ROOT = process.cwd();
-const OUT_DIR = path.join(ROOT, 'artifacts', 'screenshots');
+// Output to an isolated directory so optional H5 preview captures never overwrite native WeChat DevTools screenshots in artifacts/screenshots/.
+const OUT_DIR = path.join(ROOT, 'artifacts', 'preview-screenshots');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const CHROME_CANDIDATES = [

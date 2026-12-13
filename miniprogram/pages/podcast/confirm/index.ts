@@ -202,6 +202,15 @@ export function createConfirmPageConfig(
         this.initAudioPlayer(record.episode.audio_url);
       } catch (err) {
         const message = err instanceof Error ? err.message : '加载失败，请重试';
+        if (message === 'CONFIRMATION_EXPIRED') {
+          this.destroyAudioPlayer();
+          this.setData({
+            confirmation: null,
+            viewState: 'expired',
+            expiredReason: '该确认链接已超过有效期，当前无法继续核对或提交。'
+          });
+          return;
+        }
         this.setData({
           viewState: 'error',
           loadError: message
