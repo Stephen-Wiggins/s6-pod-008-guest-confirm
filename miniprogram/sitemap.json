@@ -1,0 +1,9 @@
+{
+  "desc": "MiniProgram sitemap",
+  "rules": [
+    {
+      "action": "disallow",
+      "page": "*"
+    }
+  ]
+}

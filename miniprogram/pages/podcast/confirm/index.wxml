@@ -1,0 +1,315 @@
+<view class="confirm-page">
+  <!-- Loading -->
+  <view wx:if="{{viewState === 'loading'}}" class="center-state">
+    <t-loading theme="circular" size="48rpx" text="正在加载确认信息..." layout="vertical" />
+  </view>
+
+  <!-- Network / Unexpected Error -->
+  <view wx:elif="{{viewState === 'error'}}" class="center-state">
+    <t-result
+      theme="error"
+      title="加载失败"
+      description="{{loadError || '网络开小差了，请稍后重试'}}"
+    />
+    <view class="state-action">
+      <t-button theme="primary" size="medium" bind:tap="onRetryLoad">重新加载</t-button>
+    </view>
+  </view>
+
+  <!-- Expired State (Strictly NO contact details displayed) -->
+  <view wx:elif="{{viewState === 'expired'}}" class="center-state expired-state">
+    <view class="expired-card">
+      <t-result
+        theme="warning"
+        title="确认链接已过期"
+        description="{{expiredReason}}"
+      />
+      <view class="expired-hint">请联系工作人员重新发起</view>
+    </view>
+  </view>
+
+  <!-- Post-Submit Result Page (just submitted) -->
+  <view wx:elif="{{viewState === 'result'}}" class="result-wrapper">
+    <view class="result-card">
+      <t-result
+        theme="success"
+        title="确认结果已提交"
+        description="感谢您的核对，工作人员将按您的确认意见推进后续发布流程。"
+      />
+      <view class="result-meta" wx:if="{{confirmation && confirmation.submitted_at}}">
+        提交时间：{{formattedSubmittedAt}}
+      </view>
+      <view class="result-summary" wx:if="{{confirmation && confirmation.submission}}">
+        <view class="summary-row">
+          <text class="summary-label">节目介绍</text>
+          <t-tag
+            size="small"
+            variant="light"
+            theme="{{confirmation.submission.intro.decision === 'approve' ? 'success' : 'warning'}}"
+          >{{confirmation.submission.intro.decision === 'approve' ? '确认无误' : '需要修改'}}</t-tag>
+        </view>
+        <view wx:if="{{confirmation.submission.intro.comment}}" class="summary-comment">
+          意见：{{confirmation.submission.intro.comment}}
+        </view>
+
+        <view class="summary-row">
+          <text class="summary-label">章节列表</text>
+          <t-tag
+            size="small"
+            variant="light"
+            theme="{{confirmation.submission.chapters.decision === 'approve' ? 'success' : 'warning'}}"
+          >{{confirmation.submission.chapters.decision === 'approve' ? '确认无误' : '需要修改'}}</t-tag>
+        </view>
+        <view wx:if="{{confirmation.submission.chapters.comment}}" class="summary-comment">
+          意见：{{confirmation.submission.chapters.comment}}
+        </view>
+
+        <view class="summary-row">
+          <text class="summary-label">剪辑版本试听</text>
+          <t-tag
+            size="small"
+            variant="light"
+            theme="{{confirmation.submission.audio.decision === 'approve' ? 'success' : 'warning'}}"
+          >{{confirmation.submission.audio.decision === 'approve' ? '确认无误' : '需要修改'}}</t-tag>
+        </view>
+        <view wx:if="{{confirmation.submission.audio.comment}}" class="summary-comment">
+          意见：{{confirmation.submission.audio.comment}}
+        </view>
+      </view>
+      <view class="state-action">
+        <t-button theme="light" block bind:tap="onViewSubmittedReadonly">查看已提交详情</t-button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Pending (editable) OR Submitted (read-only) Main Confirmation View -->
+  <view wx:elif="{{confirmation && confirmation.episode}}" class="content-container">
+    <!-- Top Banner -->
+    <t-notice-bar
+      wx:if="{{viewState === 'submitted'}}"
+      visible="{{true}}"
+      theme="success"
+      content="已提交确认结果（只读视图），提交时间：{{formattedSubmittedAt}}"
+    />
+    <t-notice-bar
+      wx:else
+      visible="{{true}}"
+      theme="info"
+      content="请依次核对节目介绍、章节列表与剪辑版试听，三块全部选择后可提交"
+    />
+
+    <!-- Episode Header Card -->
+    <view class="card header-card">
+      <view class="header-top">
+        <t-tag size="small" theme="primary" variant="light">{{confirmation.episode.season_episode_label}}</t-tag>
+        <t-tag
+          size="small"
+          variant="light"
+          theme="{{viewState === 'submitted' ? 'success' : 'warning'}}"
+        >{{viewState === 'submitted' ? '已提交' : '待确认'}}</t-tag>
+      </view>
+      <view class="episode-title">{{confirmation.episode.title}}</view>
+      <view class="episode-guest">
+        <text>{{confirmation.episode.guest_display_name}}</text>
+        <text class="divider-dot">·</text>
+        <text>{{confirmation.episode.guest_company_title}}</text>
+      </view>
+    </view>
+
+    <!-- Block 1: 节目介绍（只读富文本） -->
+    <view id="section-intro" class="card section-card">
+      <view class="section-header">
+        <view class="section-index">01</view>
+        <view class="section-title">节目介绍</view>
+        <t-tag
+          wx:if="{{viewState === 'submitted' && confirmation.submission}}"
+          size="small"
+          variant="light"
+          theme="{{confirmation.submission.intro.decision === 'approve' ? 'success' : 'warning'}}"
+        >{{confirmation.submission.intro.decision === 'approve' ? '确认无误' : '需要修改'}}</t-tag>
+      </view>
+      <view class="rich-text-box">
+        <rich-text nodes="{{confirmation.episode.intro_nodes}}" />
+      </view>
+
+      <!-- Decision controls (pending) -->
+      <view wx:if="{{viewState === 'pending'}}" class="decision-area">
+        <t-radio-group
+          value="{{form.intro.decision || ''}}"
+          data-section="intro"
+          bind:change="onDecisionChange"
+          t-class="decision-radio-group"
+        >
+          <t-radio value="approve" label="确认无误" />
+          <t-radio value="request_changes" label="需要修改" />
+        </t-radio-group>
+        <view wx:if="{{form.intro.decision === 'request_changes'}}" class="comment-box">
+          <t-textarea
+            value="{{form.intro.comment}}"
+            placeholder="请填写节目介绍需要修改的具体内容（不超过 500 字）"
+            maxlength="500"
+            indicator="{{true}}"
+            autosize="{{true}}"
+            data-section="intro"
+            bind:change="onCommentChange"
+          />
+        </view>
+        <view wx:if="{{errors.intro}}" class="error-text">{{errors.intro}}</view>
+      </view>
+
+      <!-- Submitted comment (read-only) -->
+      <view
+        wx:elif="{{viewState === 'submitted' && confirmation.submission && confirmation.submission.intro.comment}}"
+        class="readonly-comment"
+      >
+        <text class="readonly-comment-label">修改意见：</text>
+        <text>{{confirmation.submission.intro.comment}}</text>
+      </view>
+    </view>
+
+    <!-- Block 2: 章节列表（点击时间点从该位置试听剪辑版） -->
+    <view id="section-chapters" class="card section-card">
+      <view class="section-header">
+        <view class="section-index">02</view>
+        <view class="section-title">章节列表</view>
+        <text class="section-tip">点击时间点试听</text>
+        <t-tag
+          wx:if="{{viewState === 'submitted' && confirmation.submission}}"
+          size="small"
+          variant="light"
+          theme="{{confirmation.submission.chapters.decision === 'approve' ? 'success' : 'warning'}}"
+        >{{confirmation.submission.chapters.decision === 'approve' ? '确认无误' : '需要修改'}}</t-tag>
+      </view>
+      <view class="chapter-list">
+        <view
+          wx:for="{{confirmation.episode.chapters}}"
+          wx:key="id"
+          class="chapter-item {{activeChapterId === item.id ? 'chapter-item--active' : ''}}"
+          data-id="{{item.id}}"
+          data-start="{{item.start_sec}}"
+          data-title="{{item.title}}"
+          bind:tap="onTapChapter"
+        >
+          <view class="chapter-time">{{item.time_label}}</view>
+          <view class="chapter-title">{{item.title}}</view>
+          <view class="chapter-play-badge">{{activeChapterId === item.id && audioPlaying ? '试听中' : '试听'}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{viewState === 'pending'}}" class="decision-area">
+        <t-radio-group
+          value="{{form.chapters.decision || ''}}"
+          data-section="chapters"
+          bind:change="onDecisionChange"
+          t-class="decision-radio-group"
+        >
+          <t-radio value="approve" label="确认无误" />
+          <t-radio value="request_changes" label="需要修改" />
+        </t-radio-group>
+        <view wx:if="{{form.chapters.decision === 'request_changes'}}" class="comment-box">
+          <t-textarea
+            value="{{form.chapters.comment}}"
+            placeholder="请填写章节时间点或标题需要修改的具体意见（不超过 500 字）"
+            maxlength="500"
+            indicator="{{true}}"
+            autosize="{{true}}"
+            data-section="chapters"
+            bind:change="onCommentChange"
+          />
+        </view>
+        <view wx:if="{{errors.chapters}}" class="error-text">{{errors.chapters}}</view>
+      </view>
+
+      <view
+        wx:elif="{{viewState === 'submitted' && confirmation.submission && confirmation.submission.chapters.comment}}"
+        class="readonly-comment"
+      >
+        <text class="readonly-comment-label">修改意见：</text>
+        <text>{{confirmation.submission.chapters.comment}}</text>
+      </view>
+    </view>
+
+    <!-- Block 3: 剪辑版本试听（页内独立简易播放条，不接入全局播放器） -->
+    <view id="section-audio" class="card section-card">
+      <view class="section-header">
+        <view class="section-index">03</view>
+        <view class="section-title">剪辑版本试听</view>
+        <t-tag
+          wx:if="{{viewState === 'submitted' && confirmation.submission}}"
+          size="small"
+          variant="light"
+          theme="{{confirmation.submission.audio.decision === 'approve' ? 'success' : 'warning'}}"
+        >{{confirmation.submission.audio.decision === 'approve' ? '确认无误' : '需要修改'}}</t-tag>
+      </view>
+
+      <view class="mini-player">
+        <view class="player-row">
+          <view class="play-btn" bind:tap="onTogglePlay">
+            {{audioPlaying ? '暂停' : '试听'}}
+          </view>
+          <view class="player-info">
+            <view class="player-chapter-label">{{activeChapterTitle || '当前试听：剪辑版全片'}}</view>
+            <view class="player-slider-wrap">
+              <t-slider
+                value="{{audioCurrentSec}}"
+                min="{{0}}"
+                max="{{audioDurationSec}}"
+                bind:change="onSeekAudio"
+              />
+            </view>
+            <view class="player-times">
+              <text>{{audioCurrentLabel}}</text>
+              <text>{{audioDurationLabel}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="player-note">页内独立试听条（仅本页有效，不接入全局播放器）</view>
+      </view>
+
+      <view wx:if="{{viewState === 'pending'}}" class="decision-area">
+        <t-radio-group
+          value="{{form.audio.decision || ''}}"
+          data-section="audio"
+          bind:change="onDecisionChange"
+          t-class="decision-radio-group"
+        >
+          <t-radio value="approve" label="确认无误" />
+          <t-radio value="request_changes" label="需要修改" />
+        </t-radio-group>
+        <view wx:if="{{form.audio.decision === 'request_changes'}}" class="comment-box">
+          <t-textarea
+            value="{{form.audio.comment}}"
+            placeholder="请填写剪辑版本需要修改的时间点与说明（不超过 500 字）"
+            maxlength="500"
+            indicator="{{true}}"
+            autosize="{{true}}"
+            data-section="audio"
+            bind:change="onCommentChange"
+          />
+        </view>
+        <view wx:if="{{errors.audio}}" class="error-text">{{errors.audio}}</view>
+      </view>
+
+      <view
+        wx:elif="{{viewState === 'submitted' && confirmation.submission && confirmation.submission.audio.comment}}"
+        class="readonly-comment"
+      >
+        <text class="readonly-comment-label">修改意见：</text>
+        <text>{{confirmation.submission.audio.comment}}</text>
+      </view>
+    </view>
+
+    <!-- Bottom Sticky Submit Bar (pending only) -->
+    <view wx:if="{{viewState === 'pending'}}" class="footer-bar">
+      <view class="footer-status">已完成 {{selectedCount}} / 3 项核对</view>
+      <t-button
+        theme="primary"
+        size="large"
+        block
+        disabled="{{!allSelected || submitting}}"
+        loading="{{submitting}}"
+        bind:tap="onSubmit"
+      >提交确认结果</t-button>
+    </view>
+  </view>
+</view>

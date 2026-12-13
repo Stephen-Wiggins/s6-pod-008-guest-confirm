@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>嘉宾节目确认 · S6-POD-008</title>
+  <style>
+    :root {
+      /* Exact WeChat Mini Program rpx unit: 750rpx = 100vw */
+      --rpx: calc(100vw / 750);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: #f5f6f8;
+      color: #1f2a44;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    }
+    .mp-navbar {
+      height: calc(88 * var(--rpx));
+      background: #1f2a44;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(32 * var(--rpx));
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .notice-bar {
+      padding: calc(18 * var(--rpx)) calc(24 * var(--rpx));
+      font-size: calc(24 * var(--rpx));
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      gap: calc(12 * var(--rpx));
+    }
+    .notice-bar.info { background: #ecf2fe; color: #0052d9; }
+    .notice-bar.success { background: #e8f7f0; color: #198754; }
+    .confirm-page {
+      min-height: calc(100vh - 88 * var(--rpx));
+      padding-bottom: calc(190 * var(--rpx));
+      width: 100%;
+    }
+    .card {
+      margin: calc(24 * var(--rpx)) calc(24 * var(--rpx)) 0;
+      padding: calc(28 * var(--rpx));
+      background: #ffffff;
+      border-radius: calc(20 * var(--rpx));
+      box-shadow: 0 calc(4 * var(--rpx)) calc(16 * var(--rpx)) rgba(31, 42, 68, 0.05);
+      overflow: hidden;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(12 * var(--rpx));
+      flex-wrap: wrap;
+    }
+    .t-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: calc(6 * var(--rpx)) calc(14 * var(--rpx));
+      border-radius: calc(8 * var(--rpx));
+      font-size: calc(22 * var(--rpx));
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .t-tag.primary { background: #ecf2fe; color: #0052d9; }
+    .t-tag.warning { background: #fef3e6; color: #c76a00; }
+    .t-tag.success { background: #e8f7f0; color: #198754; }
+    .episode-title {
+      margin-top: calc(16 * var(--rpx));
+      font-size: calc(32 * var(--rpx));
+      font-weight: 600;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .episode-guest {
+      margin-top: calc(12 * var(--rpx));
+      font-size: calc(24 * var(--rpx));
+      color: #5a667a;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: calc(12 * var(--rpx));
+      margin-bottom: calc(20 * var(--rpx));
+      flex-wrap: wrap;
+    }
+    .section-index {
+      width: calc(44 * var(--rpx));
+      height: calc(44 * var(--rpx));
+      border-radius: calc(10 * var(--rpx));
+      background: #1f2a44;
+      color: #ffffff;
+      font-size: calc(22 * var(--rpx));
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: calc(30 * var(--rpx));
+      font-weight: 600;
+      flex: 1;
+      min-width: 0;
+    }
+    .section-tip {
+      font-size: calc(22 * var(--rpx));
+      color: #7a869a;
+    }
+    .rich-text-box {
+      padding: calc(20 * var(--rpx));
+      border-radius: calc(12 * var(--rpx));
+      background: #f8f9fb;
+      font-size: calc(26 * var(--rpx));
+      line-height: 1.65;
+      color: #2c3a52;
+      word-break: break-word;
+    }
+    .rich-text-box p { margin: 0 0 calc(14 * var(--rpx)) 0; }
+    .rich-text-box p:last-child { margin-bottom: 0; }
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: calc(12 * var(--rpx));
+    }
+    .chapter-item {
+      display: flex;
+      align-items: flex-start;
+      gap: calc(16 * var(--rpx));
+      padding: calc(18 * var(--rpx)) calc(20 * var(--rpx));
+      border-radius: calc(12 * var(--rpx));
+      background: #f8f9fb;
+      border: calc(2 * var(--rpx)) solid transparent;
+      cursor: pointer;
+    }
+    .chapter-item.active {
+      background: #f4f6fb;
+      border-color: #1f2a44;
+    }
+    .chapter-time {
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: calc(24 * var(--rpx));
+      font-weight: 600;
+      color: #e4572e;
+      flex-shrink: 0;
+      padding-top: calc(2 * var(--rpx));
+    }
+    .chapter-title {
+      flex: 1;
+      min-width: 0;
+      font-size: calc(26 * var(--rpx));
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .chapter-play-badge {
+      font-size: calc(22 * var(--rpx));
+      color: #1f2a44;
+      background: #e8dcc8;
+      padding: calc(4 * var(--rpx)) calc(14 * var(--rpx));
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .mini-player {
+      padding: calc(22 * var(--rpx));
+      border-radius: calc(14 * var(--rpx));
+      background: #1f2a44;
+      color: #ffffff;
+    }
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: calc(20 * var(--rpx));
+    }
+    .play-btn {
+      width: calc(96 * var(--rpx));
+      height: calc(96 * var(--rpx));
+      border-radius: 50%;
+      background: #e4572e;
+      color: #ffffff;
+      font-size: calc(26 * var(--rpx));
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: none;
+      cursor: pointer;
+    }
+    .player-info { flex: 1; min-width: 0; }
+    .player-chapter-label {
+      font-size: calc(24 * var(--rpx));
+      color: #e8dcc8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slider-track {
+      margin: calc(16 * var(--rpx)) 0 calc(10 * var(--rpx));
+      height: calc(8 * var(--rpx));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      position: relative;
+    }
+    .slider-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #e4572e;
+    }
+    .slider-thumb {
+      position: absolute;
+      top: 50%;
+      width: calc(24 * var(--rpx));
+      height: calc(24 * var(--rpx));
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .player-times {
+      display: flex;
+      justify-content: space-between;
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: calc(22 * var(--rpx));
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .player-note {
+      margin-top: calc(14 * var(--rpx));
+      font-size: calc(20 * var(--rpx));
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .decision-area {
+      margin-top: calc(24 * var(--rpx));
+      padding-top: calc(20 * var(--rpx));
+      border-top: 1px solid #edf0f5;
+    }
+    .radio-row {
+      display: flex;
+      gap: calc(36 * var(--rpx));
+      flex-wrap: wrap;
+    }
+    .radio-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(10 * var(--rpx));
+      font-size: calc(26 * var(--rpx));
+      cursor: pointer;
+    }
+    .radio-dot {
+      width: calc(34 * var(--rpx));
+      height: calc(34 * var(--rpx));
+      border-radius: 50%;
+      border: 2px solid #c5cdd9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radio-dot.checked {
+      border-color: #0052d9;
+      background: #0052d9;
+      box-shadow: inset 0 0 0 4px #ffffff;
+    }
+    .comment-box {
+      margin-top: calc(16 * var(--rpx));
+      border: 1px solid #dce1ea;
+      border-radius: calc(12 * var(--rpx));
+      padding: calc(16 * var(--rpx));
+      background: #ffffff;
+    }
+    .comment-box.error-border { border-color: #d54941; }
+    .comment-textarea {
+      width: 100%;
+      min-height: calc(110 * var(--rpx));
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: calc(25 * var(--rpx));
+      color: #1f2a44;
+    }
+    .comment-counter {
+      text-align: right;
+      font-size: calc(20 * var(--rpx));
+      color: #8c95a6;
+    }
+    .error-text {
+      margin-top: calc(12 * var(--rpx));
+      font-size: calc(24 * var(--rpx));
+      color: #d54941;
+      line-height: 1.45;
+    }
+    .readonly-comment {
+      margin-top: calc(16 * var(--rpx));
+      padding: calc(16 * var(--rpx)) calc(20 * var(--rpx));
+      border-radius: calc(12 * var(--rpx));
+      background: #fdf6ec;
+      color: #7c4a03;
+      font-size: calc(24 * var(--rpx));
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: calc(18 * var(--rpx)) calc(24 * var(--rpx)) calc(24 * var(--rpx));
+      background: #ffffff;
+      box-shadow: 0 calc(-6 * var(--rpx)) calc(20 * var(--rpx)) rgba(31, 42, 68, 0.08);
+      z-index: 20;
+    }
+    body.fullpage-shot .confirm-page {
+      padding-bottom: 0;
+    }
+    body.fullpage-shot .footer-bar {
+      position: static;
+      margin-top: calc(28 * var(--rpx));
+    }
+    .footer-status {
+      font-size: calc(22 * var(--rpx));
+      color: #5a667a;
+      margin-bottom: calc(12 * var(--rpx));
+      text-align: center;
+    }
+    .submit-btn {
+      width: 100%;
+      height: calc(84 * var(--rpx));
+      border-radius: calc(12 * var(--rpx));
+      border: none;
+      background: #0052d9;
+      color: #ffffff;
+      font-size: calc(30 * var(--rpx));
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .submit-btn:disabled {
+      background: #b5c7ff;
+      cursor: not-allowed;
+    }
+    .center-state {
+      min-height: 75vh;
+      padding: calc(64 * var(--rpx)) calc(32 * var(--rpx));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .expired-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: calc(20 * var(--rpx));
+      padding: calc(56 * var(--rpx)) calc(36 * var(--rpx));
+      text-align: center;
+      box-shadow: 0 calc(4 * var(--rpx)) calc(20 * var(--rpx)) rgba(31, 42, 68, 0.06);
+    }
+    .expired-icon {
+      width: calc(112 * var(--rpx));
+      height: calc(112 * var(--rpx));
+      margin: 0 auto calc(24 * var(--rpx));
+      border-radius: 50%;
+      background: #fef3e6;
+      color: #ed7b2f;
+      font-size: calc(56 * var(--rpx));
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .expired-title {
+      font-size: calc(36 * var(--rpx));
+      font-weight: 600;
+      color: #1f2a44;
+    }
+    .expired-desc {
+      margin-top: calc(16 * var(--rpx));
+      font-size: calc(26 * var(--rpx));
+      color: #5a667a;
+      line-height: 1.6;
+    }
+    .expired-hint {
+      margin-top: calc(32 * var(--rpx));
+      padding: calc(22 * var(--rpx)) calc(24 * var(--rpx));
+      border-radius: calc(12 * var(--rpx));
+      background: #f7f3eb;
+      color: #1f2a44;
+      font-size: calc(28 * var(--rpx));
+      font-weight: 600;
+    }
+    .toast-banner {
+      position: fixed;
+      top: calc(112 * var(--rpx));
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 86vw;
+      padding: calc(16 * var(--rpx)) calc(28 * var(--rpx));
+      border-radius: calc(12 * var(--rpx));
+      background: rgba(24, 30, 44, 0.9);
+      color: #ffffff;
+      font-size: calc(25 * var(--rpx));
+      text-align: center;
+      z-index: 40;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+  </style>
+</head>
+<body>
+  <div class="mp-navbar">嘉宾节目确认</div>
+  <div id="app" class="confirm-page"></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('state') || 'pending';
+    if (params.get('fullpage') === '1') {
+      document.body.classList.add('fullpage-shot');
+    }
+
+    const episode = {
+      title: '第 12 期｜从产线协同到出海交付：制造企业如何搭建数字化供应网络',
+      season: 'S2 · EP12｜创始人播客栏目',
+      guest: '林致远（虚构嘉宾） · 星航精密智造（虚构企业）· 联合创始人',
+      intro: [
+        '本期《创始人播客》邀请虚构会员企业代表林致远，围绕「多工厂排产协同、海外交付周期压缩与标准化质量追溯」展开对谈，复盘团队在两年内把交付准时率提升至 96% 的关键做法。',
+        '请重点核对本期文案中的企业简称、头衔表述及案例数据口径；如需微调，可在下方选择「需要修改」并写明具体位置与替换建议。'
+      ],
+      chapters: [
+        { id: 'ch-1', time: '00:00', title: '开场与嘉宾背景：为什么切入精密部件赛道' },
+        { id: 'ch-2', time: '03:15', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
+        { id: 'ch-3', time: '10:40', title: '出海交付关键一跃：首批欧洲客户验收复盘' },
+        { id: 'ch-4', time: '20:10', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
+      ]
+    };
+
+    const app = document.getElementById('app');
+
+    if (mode === 'expired') {
+      app.innerHTML = `
+        <div class="center-state">
+          <div class="expired-card">
+            <div class="expired-icon">!</div>
+            <div class="expired-title">确认链接已过期</div>
+            <div class="expired-desc">该确认链接已超过有效期，当前无法继续核对或提交。</div>
+            <div class="expired-hint">请联系工作人员重新发起</div>
+          </div>
+        </div>
+      `;
+    } else {
+      const isSubmitted = mode === 'submitted';
+      const isValidationErr = mode === 'validation_error';
+      const activeChapterId = isValidationErr ? 'ch-3' : 'ch-2';
+      const currentTime = isValidationErr ? '10:40' : '03:15';
+      const progressPct = isValidationErr ? 35 : 11;
+
+      const decisionIntro = isSubmitted ? 'approve' : (isValidationErr ? 'approve' : 'approve');
+      const decisionChapters = isSubmitted ? 'request_changes' : (isValidationErr ? 'request_changes' : null);
+      const decisionAudio = isSubmitted ? 'approve' : (isValidationErr ? 'approve' : null);
+      const selectedCount = [decisionIntro, decisionChapters, decisionAudio].filter(Boolean).length;
+
+      app.innerHTML = `
+        ${isValidationErr ? '<div class="toast-banner">请填写「章节列表」的修改意见</div>' : ''}
+        <div class="notice-bar ${isSubmitted ? 'success' : 'info'}">
+          <span>${isSubmitted ? '✓' : 'i'}</span>
+          <span>${isSubmitted
+            ? '已提交确认结果（只读视图），提交时间：2026-12-09 11:25 UTC'
+            : '请依次核对节目介绍、章节列表与剪辑版试听，三块全部选择后可提交'
+          }</span>
+        </div>
+
+        <div class="card">
+          <div class="header-top">
+            <span class="t-tag primary">${episode.season}</span>
+            <span class="t-tag ${isSubmitted ? 'success' : 'warning'}">${isSubmitted ? '已提交' : '待确认'}</span>
+          </div>
+          <div class="episode-title">${episode.title}</div>
+          <div class="episode-guest">${episode.guest}</div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-index">01</div>
+            <div class="section-title">节目介绍</div>
+            ${isSubmitted ? '<span class="t-tag success">确认无误</span>' : ''}
+          </div>
+          <div class="rich-text-box">
+            ${episode.intro.map(p => `<p>${p}</p>`).join('')}
+          </div>
+          ${!isSubmitted ? `
+            <div class="decision-area">
+              <div class="radio-row">
+                <span class="radio-opt"><span class="radio-dot ${decisionIntro === 'approve' ? 'checked' : ''}"></span>确认无误</span>
+                <span class="radio-opt"><span class="radio-dot ${decisionIntro === 'request_changes' ? 'checked' : ''}"></span>需要修改</span>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-index">02</div>
+            <div class="section-title">章节列表</div>
+            <span class="section-tip">点击时间点试听</span>
+            ${isSubmitted ? '<span class="t-tag warning">需要修改</span>' : ''}
+          </div>
+          <div class="chapter-list">
+            ${episode.chapters.map(c => `
+              <div class="chapter-item ${c.id === activeChapterId ? 'active' : ''}">
+                <div class="chapter-time">${c.time}</div>
+                <div class="chapter-title">${c.title}</div>
+                <div class="chapter-play-badge">${c.id === activeChapterId ? '试听中' : '试听'}</div>
+              </div>
+            `).join('')}
+          </div>
+          ${isSubmitted ? `
+            <div class="readonly-comment"><strong>修改意见：</strong>第 3 章标题建议调整为「出海交付复盘：首批海外订单验收中的三个关键节点」。</div>
+          ` : `
+            <div class="decision-area">
+              <div class="radio-row">
+                <span class="radio-opt"><span class="radio-dot ${decisionChapters === 'approve' ? 'checked' : ''}"></span>确认无误</span>
+                <span class="radio-opt"><span class="radio-dot ${decisionChapters === 'request_changes' ? 'checked' : ''}"></span>需要修改</span>
+              </div>
+              ${isValidationErr ? `
+                <div class="comment-box error-border">
+                  <textarea class="comment-textarea" placeholder="请填写章节时间点或标题需要修改的具体意见（不超过 500 字）"></textarea>
+                  <div class="comment-counter">0 / 500</div>
+                </div>
+                <div class="error-text">已选择「需要修改」，请填写「章节列表」的修改意见</div>
+              ` : ''}
+            </div>
+          `}
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-index">03</div>
+            <div class="section-title">剪辑版本试听</div>
+            ${isSubmitted ? '<span class="t-tag success">确认无误</span>' : ''}
+          </div>
+          <div class="mini-player">
+            <div class="player-row">
+              <button class="play-btn">${isValidationErr ? '暂停' : '试听'}</button>
+              <div class="player-info">
+                <div class="player-chapter-label">当前试听：${episode.chapters.find(c => c.id === activeChapterId).title}</div>
+                <div class="slider-track">
+                  <div class="slider-fill" style="width:${progressPct}%"></div>
+                  <div class="slider-thumb" style="left:${progressPct}%"></div>
+                </div>
+                <div class="player-times"><span>${currentTime}</span><span>30:45</span></div>
+              </div>
+            </div>
+            <div class="player-note">页内独立试听条（仅本页有效，不接入全局播放器）</div>
+          </div>
+          ${!isSubmitted ? `
+            <div class="decision-area">
+              <div class="radio-row">
+                <span class="radio-opt"><span class="radio-dot ${decisionAudio === 'approve' ? 'checked' : ''}"></span>确认无误</span>
+                <span class="radio-opt"><span class="radio-dot ${decisionAudio === 'request_changes' ? 'checked' : ''}"></span>需要修改</span>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        ${!isSubmitted ? `
+          <div class="footer-bar">
+            <div class="footer-status">已完成 ${selectedCount} / 3 项核对</div>
+            <button class="submit-btn" ${selectedCount < 3 ? 'disabled' : ''}>提交确认结果</button>
+          </div>
+        ` : ''}
+      `;
+    }
+  </script>
+</body>
+</html>

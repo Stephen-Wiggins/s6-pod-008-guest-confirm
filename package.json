@@ -1,0 +1,23 @@
+{
+  "name": "s6-pod-008-guest-confirm-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "S6-POD-008 会员空间平台 · 嘉宾确认页（微信小程序原生 + TypeScript + TDesign）",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "check:hygiene": "node scripts/check-hygiene.mjs",
+    "capture:screenshots": "node scripts/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "tdesign-miniprogram": "^1.7.4"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "jest": "^29.7.0",
+    "miniprogram-api-typings": "^4.0.1",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  }
+}

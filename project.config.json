@@ -1,0 +1,47 @@
+{
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "appid": "wx0000000000000000",
+  "projectname": "s6-pod-008-guest-confirm",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false,
+    "packNpmManually": true,
+    "packNpmRelationList": [
+      {
+        "packageJsonPath": "./package.json",
+        "miniprogramNpmDistDir": "./miniprogram/"
+      }
+    ],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {
+          "name": "嘉宾确认-待确认(pending)",
+          "pathName": "pages/podcast/confirm/index",
+          "query": "token=tok_pending_demo"
+        },
+        {
+          "name": "嘉宾确认-已提交(submitted)",
+          "pathName": "pages/podcast/confirm/index",
+          "query": "token=tok_submitted_demo"
+        },
+        {
+          "name": "嘉宾确认-已过期(expired)",
+          "pathName": "pages/podcast/confirm/index",
+          "query": "token=tok_expired_demo"
+        }
+      ]
+    }
+  }
+}

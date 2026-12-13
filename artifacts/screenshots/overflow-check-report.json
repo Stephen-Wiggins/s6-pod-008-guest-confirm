@@ -1,0 +1,80 @@
+[
+  {
+    "file": "01-state-pending.png",
+    "state": "pending",
+    "width": 390,
+    "height": 844,
+    "fullPage": true,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "scrollHeight": 1255,
+    "overflowX": false,
+    "expiredHasContact": false,
+    "bytes": 323082
+  },
+  {
+    "file": "02-state-submitted.png",
+    "state": "submitted",
+    "width": 390,
+    "height": 844,
+    "fullPage": true,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "scrollHeight": 1088,
+    "overflowX": false,
+    "expiredHasContact": false,
+    "bytes": 314712
+  },
+  {
+    "file": "03-state-expired.png",
+    "state": "expired",
+    "width": 390,
+    "height": 844,
+    "fullPage": false,
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "scrollHeight": 844,
+    "overflowX": false,
+    "expiredHasContact": false,
+    "bytes": 50476
+  },
+  {
+    "file": "04-responsive-iphone-se-375x667.png",
+    "state": "pending",
+    "width": 375,
+    "height": 667,
+    "fullPage": true,
+    "innerWidth": 375,
+    "scrollWidth": 375,
+    "scrollHeight": 1207,
+    "overflowX": false,
+    "expiredHasContact": false,
+    "bytes": 308885
+  },
+  {
+    "file": "05-responsive-iphone-15-pro-max-430x932.png",
+    "state": "pending",
+    "width": 430,
+    "height": 932,
+    "fullPage": true,
+    "innerWidth": 430,
+    "scrollWidth": 430,
+    "scrollHeight": 1361,
+    "overflowX": false,
+    "expiredHasContact": false,
+    "bytes": 353545
+  },
+  {
+    "file": "06-validation-missing-comment.png",
+    "state": "validation_error",
+    "width": 375,
+    "height": 667,
+    "fullPage": true,
+    "innerWidth": 375,
+    "scrollWidth": 375,
+    "scrollHeight": 1327,
+    "overflowX": false,
+    "expiredHasContact": false,
+    "bytes": 350931
+  }
+]
