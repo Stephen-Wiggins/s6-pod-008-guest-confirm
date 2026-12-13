@@ -20,6 +20,7 @@ import {
 import {
   clampSeekSeconds,
   findActiveChapter,
+  formatLocalTimestamp,
   formatSeconds
 } from '../../../utils/timeFormat';
 import { extractTokenFromQuery, PageEntryQuery } from '../../../utils/tokenParser';
@@ -54,8 +55,7 @@ export interface ConfirmPageData {
 }
 
 function formatTimestampLabel(iso: string | null): string {
-  if (!iso) return '';
-  return iso.replace('T', ' ').replace(/-/g, '/').slice(0, 16);
+  return formatLocalTimestamp(iso);
 }
 
 function countSelected(form: ConfirmationFormState): number {

@@ -43,25 +43,25 @@ Exit code: `0`
 -----------------------|---------|----------|---------|---------|---------------------------------
 File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s               
 -----------------------|---------|----------|---------|---------|---------------------------------
-All files              |    90.2 |    72.53 |   96.07 |   92.09 |                                 
+All files              |   90.52 |    73.23 |   96.15 |   92.37 |                                 
  mocks                 |   83.33 |       25 |     100 |   83.33 |                                 
   confirmationsMock.ts |   83.33 |       25 |     100 |   83.33 | 130,143,146,149                 
- pages/podcast/confirm |    92.1 |    71.96 |   96.42 |   95.45 |                                 
-  index.ts             |    92.1 |    71.96 |   96.42 |   95.45 | 227,245,268,271-272,346,375,529 
+ pages/podcast/confirm |   92.02 |    71.69 |   96.42 |   95.42 |                                 
+  index.ts             |   92.02 |    71.69 |   96.42 |   95.42 | 227,245,268,271-272,346,375,529 
  services              |   63.33 |    52.38 |   83.33 |   63.33 |                                 
   guestConfirmApi.ts   |   63.33 |    52.38 |   83.33 |   63.33 | 44,47-54,63,66,93-97            
- utils                 |   96.11 |     83.6 |     100 |   96.96 |                                 
+ utils                 |   96.58 |    85.07 |     100 |   97.32 |                                 
   confirmValidation.ts |     100 |    77.27 |     100 |     100 | 21,58,108-114,122               
-  timeFormat.ts        |   95.65 |    88.88 |     100 |   95.65 | 16                              
+  timeFormat.ts        |   97.29 |    91.66 |     100 |   97.22 | 16                              
   tokenParser.ts       |    90.9 |    85.71 |     100 |   93.54 | 10,34                           
 -----------------------|---------|----------|---------|---------|---------------------------------
 PASS tests/confirmPage.test.ts
 PASS tests/confirmValidation.test.ts
 
 Test Suites: 2 passed, 2 total
-Tests:       15 passed, 15 total
+Tests:       16 passed, 16 total
 Snapshots:   0 total
-Time:        0.591 s, estimated 1 s
+Time:        0.378 s, estimated 1 s
 Ran all test suites.
 ```
 

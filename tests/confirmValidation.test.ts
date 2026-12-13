@@ -13,6 +13,7 @@ import { extractTokenFromQuery } from '../miniprogram/utils/tokenParser';
 import {
   clampSeekSeconds,
   findActiveChapter,
+  formatLocalTimestamp,
   formatSeconds
 } from '../miniprogram/utils/timeFormat';
 
@@ -170,15 +171,31 @@ describe('confirmValidation & helpers', () => {
 
     const chapters = [
       { id: 'ch-1', start_sec: 0, title: 'C1' },
-      { id: 'ch-2', start_sec: 34, title: 'C2' },
+      { id: 'ch-2', start_sec: 33, title: 'C2' },
       { id: 'ch-3', start_sec: 57, title: 'C3' },
       { id: 'ch-4', start_sec: 81, title: 'C4' }
     ];
     expect(findActiveChapter(chapters, 0)?.id).toBe('ch-1');
-    expect(findActiveChapter(chapters, 33)?.id).toBe('ch-1');
-    expect(findActiveChapter(chapters, 34)?.id).toBe('ch-2');
+    expect(findActiveChapter(chapters, 32)?.id).toBe('ch-1');
+    expect(findActiveChapter(chapters, 33)?.id).toBe('ch-2');
     expect(findActiveChapter(chapters, 62)?.id).toBe('ch-3');
     expect(findActiveChapter(chapters, 95)?.id).toBe('ch-4');
     expect(findActiveChapter([], 10)).toBeNull();
+  });
+
+  test('formatLocalTimestamp converts UTC ISO strings to local time including cross-day and cross-year rollovers', () => {
+    // UTC+8 (+480 min) normal same-day conversion: 11:25Z -> 19:25
+    expect(formatLocalTimestamp('2026-12-09T11:25:00Z', 480)).toBe('2026/12/09 19:25');
+    // Cross-day rollover: 18:30Z -> next day 02:30 in UTC+8
+    expect(formatLocalTimestamp('2026-12-09T18:30:00Z', 480)).toBe('2026/12/10 02:30');
+    // Cross-year rollover: 2026-12-31T20:15:00Z -> 2027/01/01 04:15 in UTC+8
+    expect(formatLocalTimestamp('2026-12-31T20:15:00Z', 480)).toBe('2027/01/01 04:15');
+    // Negative offset (UTC-5 = -300 min) crossing backward to previous day
+    expect(formatLocalTimestamp('2026-12-10T02:10:00Z', -300)).toBe('2026/12/09 21:10');
+    // Explicit offset (+08:00) and timezone-less / invalid fallbacks
+    expect(formatLocalTimestamp('2026-12-09T11:25:00+08:00', 480)).toBe('2026/12/09 11:25');
+    expect(formatLocalTimestamp('not-a-timestamp')).toBe('not-a-timestamp');
+    expect(formatLocalTimestamp(null)).toBe('');
+    expect(formatLocalTimestamp('')).toBe('');
   });
 });

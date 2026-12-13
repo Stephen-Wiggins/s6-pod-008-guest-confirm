@@ -567,7 +567,7 @@
       ],
       chapters: [
         { id: 'ch-1', time: '00:00', title: '开场与嘉宾背景：为什么切入精密部件赛道' },
-        { id: 'ch-2', time: '00:34', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
+        { id: 'ch-2', time: '00:33', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
         { id: 'ch-3', time: '00:57', title: '出海交付关键一跃：首批海外订单验收复盘' },
         { id: 'ch-4', time: '01:21', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
       ]
@@ -616,8 +616,8 @@
       const isSubmitted = mode === 'submitted';
       const isValidationErr = mode === 'validation_error';
       const activeChapterId = isValidationErr ? 'ch-3' : 'ch-2';
-      const currentTime = isValidationErr ? '00:57' : '00:34';
-      const progressPct = isValidationErr ? 55 : 33;
+      const currentTime = isValidationErr ? '00:57' : '00:33';
+      const progressPct = isValidationErr ? 55 : 32;
 
       const decisionIntro = isSubmitted ? 'approve' : (isValidationErr ? 'approve' : 'approve');
       const decisionChapters = isSubmitted ? 'request_changes' : (isValidationErr ? 'request_changes' : null);
@@ -629,7 +629,7 @@
         <div class="notice-bar ${isSubmitted ? 'success' : 'info'}">
           <span>${isSubmitted ? '✓' : 'i'}</span>
           <span>${isSubmitted
-            ? '已提交确认结果（只读视图），提交时间：2026-12-09 11:25 UTC'
+            ? '已提交确认结果（只读视图）· 2026/12/09 19:25'
             : '请依次核对节目介绍、章节列表与剪辑版试听，三块全部选择后可提交'
           }</span>
         </div>

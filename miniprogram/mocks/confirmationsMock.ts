@@ -45,7 +45,7 @@ const FICTIONAL_EPISODE: PodcastEpisodeSummary = {
   ],
   chapters: [
     { id: 'ch-1', index: 1, start_sec: 0, time_label: '00:00', title: '开场与嘉宾背景：为什么切入精密部件赛道' },
-    { id: 'ch-2', index: 2, start_sec: 34, time_label: '00:34', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
+    { id: 'ch-2', index: 2, start_sec: 33, time_label: '00:33', title: '多工厂协同痛点：从手工表格到订单工位可视化' },
     { id: 'ch-3', index: 3, start_sec: 57, time_label: '00:57', title: '出海交付关键一跃：首批海外订单验收复盘' },
     { id: 'ch-4', index: 4, start_sec: 81, time_label: '01:21', title: '给同行的三条建议：先定交付标准，再上自动化工具' }
   ]
